@@ -1,0 +1,101 @@
+rules:
+  - id: csharp-rsa-create
+    languages: [csharp]
+    severity: ERROR
+    message: RSA.Create is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA
+      primitive: pke
+      confidence: high
+    pattern: RSA.Create(...)
+
+  - id: csharp-ecdsa-create
+    languages: [csharp]
+    severity: ERROR
+    message: ECDsa.Create is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: ECDSA
+      primitive: signature
+      confidence: high
+    pattern: ECDsa.Create(...)
+
+  - id: csharp-ecdh-create
+    languages: [csharp]
+    severity: ERROR
+    message: ECDiffieHellman.Create is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: ECDH
+      primitive: key-agree
+      confidence: high
+    pattern: ECDiffieHellman.Create(...)
+
+  - id: csharp-md5
+    languages: [csharp]
+    severity: WARNING
+    message: MD5.Create is a classical weakness.
+    metadata:
+      algorithm: MD5
+      primitive: hash
+      confidence: high
+    pattern: MD5.Create(...)
+
+  - id: csharp-sha1
+    languages: [csharp]
+    severity: WARNING
+    message: SHA1.Create is a classical weakness.
+    metadata:
+      algorithm: SHA-1
+      primitive: hash
+      confidence: high
+    pattern: SHA1.Create(...)
+
+  - id: csharp-3des
+    languages: [csharp]
+    severity: WARNING
+    message: TripleDES.Create is a classical weakness.
+    metadata:
+      algorithm: 3DES
+      primitive: block-cipher
+      confidence: high
+    pattern: TripleDES.Create(...)
+
+  - id: csharp-rsa-padding
+    languages: [csharp]
+    severity: ERROR
+    message: RSA signature padding means this operation is an RSA signature and is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    pattern-either:
+      - pattern: RSASignaturePadding.Pkcs1
+      - pattern: RSASignaturePadding.Pss
+      - pattern: $C.GetRSAPublicKey()
+      - pattern: $C.GetRSAPrivateKey()
+
+  - id: csharp-ecdsa-cert
+    languages: [csharp]
+    severity: ERROR
+    message: ECDsa certificate key access is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: ECDSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    pattern-either:
+      - pattern: $C.GetECDsaPublicKey()
+      - pattern: $C.GetECDsaPrivateKey()
+
+  - id: csharp-mldsa
+    languages: [csharp]
+    severity: INFO
+    message: ML-DSA (FIPS 204) is PQC-ready.
+    metadata:
+      algorithm: ML-DSA
+      primitive: signature
+      confidence: high
+    pattern-either:
+      - pattern: MLDsa.ImportMLDsaPrivateSeed(...)
+      - pattern: MLDsa.ImportMLDsaPublicKey(...)
+      - pattern: MLDsa.Create(...)

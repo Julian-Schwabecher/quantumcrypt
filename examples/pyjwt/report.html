@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>PQC Scan pyjwt</title>
+<style>
+:root { color-scheme: light; }
+body { margin: 0; background: #f3efe6; color: #1c1917; font: 15px/1.45 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; }
+header { display: flex; justify-content: space-between; gap: 24px; align-items: flex-end; border-bottom: 2px solid #1c1917; padding-bottom: 16px; }
+h1 { font-size: 28px; letter-spacing: -0.03em; margin: 0; }
+h2 { font-size: 18px; margin: 32px 0 8px; }
+h3 { font-size: 16px; margin: 0 0 4px; }
+.meta { margin: 4px 0 0; color: #57534e; }
+.counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
+.card { background: #fffdf8; border: 1px solid #d6d3d1; padding: 12px 14px; }
+.card b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
+.card span { color: #57534e; font-size: 13px; }
+table { width: 100%; border-collapse: collapse; background: #fffdf8; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e7e5e4; vertical-align: top; font-size: 14px; }
+th { font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #57534e; }
+.num { font-variant-numeric: tabular-nums; }
+code { font-family: "IBM Plex Mono", "Source Code Pro", ui-monospace, monospace; font-size: 12px; }
+.muted { color: #57534e; font-size: 12px; }
+.band { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 12px; }
+.band-critical { background: #7f1d1d; color: #fff; }
+.band-high { background: #9a3412; color: #fff; }
+.band-medium { background: #b45309; color: #fff; }
+.band-low { background: #a8a29e; color: #1c1917; }
+.band-info { background: #e7e5e4; color: #1c1917; }
+.group { background: #fffdf8; border: 1px solid #d6d3d1; padding: 12px 16px; margin: 10px 0; }
+.note { background: #ffedd5; border: 1px solid #fdba74; padding: 10px 12px; }
+footer { margin-top: 28px; color: #57534e; font-size: 13px; }
+@media (max-width: 800px) { .counts { grid-template-columns: 1fr 1fr; } header { display: block; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>PQC Scan</h1>
+    <p class="meta">pyjwt · version 0.1.0 · CycloneDX 1.6</p>
+  </div>
+  <p class="meta">This is an inventory from a rule table. It is not a result under NIST IR 8547, FIPS 203, FIPS 204, FIPS 205, CCCS ITSM.40.001, or ITSP.40.111.</p>
+</header>
+<section class="counts">
+  <div class="card"><b>4</b><span>new quantum-vulnerable</span></div>
+  <div class="card"><b>0</b><span>already in the baseline</span></div>
+  <div class="card"><b>0</b><span>confidentiality past end of 2031</span></div>
+  <div class="card"><b>6</b><span>omitted from tickets</span></div>
+</section>
+<p class="note">No baseline file. These quantum-vulnerable findings are reported and will not fail CI until <code>.pqcscan-baseline.json</code> is committed. Findings that appear after that do fail.</p>
+<h2>Signatures</h2><ol><li>jwt: RSA signature at jwt/algorithms.py:683 (token signing, new, confidentiality past end of 2031: unknown). NIST: deprecated after 2030, disallowed after 2035, any approved size. Parameter set not visible. ITSP.40.111&#x27;s end-of-2030 RSA floor is 3072 bits, and this scan cannot check it. The quantum class does not change with size. Read the signing algorithm from configuration. Do not hard-code a replacement the verifiers do not implement yet.</li><li>jwt: ECDSA signature at jwt/algorithms.py:766 (token signing, new, confidentiality past end of 2031: unknown). NIST: deprecated after 2030, disallowed after 2035, any approved size. Parameter set not visible. ITSP.40.111 drops P-224 and binary curves by the end of 2030. The quantum class does not change with the curve. Read the signing algorithm from configuration. Do not hard-code a replacement the verifiers do not implement yet.</li><li>pyjwt: RSA signature at SHA256-RSA (name only, no source line, new, confidentiality past end of 2031: unknown). NIST: deprecated after 2030, disallowed after 2035, any approved size. Parameter set not visible. ITSP.40.111&#x27;s end-of-2030 RSA floor is 3072 bits, and this scan cannot check it. The quantum class does not change with size. This algorithm name has no source line. Confirm where it is used before scheduling a change.</li></ol><h2>Other new findings</h2><ol><li>pyjwt: RSA pke at RSA (name only, no source line, new, confidentiality past end of 2031: unknown). NIST: deprecated after 2030, disallowed after 2035, any approved size. Parameter set not visible. ITSP.40.111&#x27;s end-of-2030 RSA floor is 3072 bits, and this scan cannot check it. The quantum class does not change with size. This algorithm name has no source line. Confirm where it is used before scheduling a change.</li></ol>
+<details><summary>Test fixtures omitted from tickets</summary><ul><li>tests/keys/testkey_ed25519.pem EdDSA: test tree, kept out of the ticket list</li><li>tests/keys/testkey_ed25519.pub.pem EdDSA: test tree, kept out of the ticket list</li><li>tests/keys/testkey2_rsa.pub.pem RSA: test tree, kept out of the ticket list</li><li>tests/keys/testkey_rsa.cer RSA: test tree, kept out of the ticket list</li></ul></details>
+<h2>Where the work sits</h2>
+<section class="group"><h3>jwt</h3><ul><li><code>jwt/algorithms.py:766</code> ECDSA (signature). Read the signing algorithm from configuration. Do not hard-code a replacement the verifiers do not implement yet.</li><li><code>jwt/algorithms.py:683</code> RSA (signature). Read the signing algorithm from configuration. Do not hard-code a replacement the verifiers do not implement yet.</li></ul></section><section class="group"><h3>pyjwt</h3><ul><li><code>RSA</code> RSA (pke). This algorithm name has no source line. Confirm where it is used before scheduling a change.</li><li><code>SHA256-RSA</code> RSA (signature). This algorithm name has no source line. Confirm where it is used before scheduling a change.</li></ul></section>
+<h2>Detectors</h2>
+<ul><li><strong>semgrep</strong> (ok, 6): local rules, metrics off, exit 0</li><li><strong>cdxgen</strong> (ok, 8): include-crypto, spec 1.6, no dependency install, no formulation</li><li><strong>config</strong> (ok, 0): nginx ssl_ecdh_curve and OpenSSL Groups, local files only</li><li><strong>cbomkit</strong> (disabled, 0): Off by default. sonar-cryptography 1.7.0 needs SonarQube; cbomkit 2.3.0 is a service. Set PQCSCAN_CBOMKIT=theia to scan certificates on disk with cbomkit-theia.</li></ul>
+
+<footer>Rules and sources are in docs/rules.md. Test fixtures and baselined rows are omitted from SARIF errors.</footer>
+</main>
+</body>
+</html>

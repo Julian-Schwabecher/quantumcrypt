@@ -1,0 +1,33 @@
+[project]
+name = "pqcscan"
+version = "0.1.0"
+description = "Offline inventory of quantum-vulnerable cryptography. CI fails only on a new use missing from the baseline."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "Apache-2.0"
+dependencies = []
+
+[project.optional-dependencies]
+scan = ["semgrep>=1.188.0"]
+tls = ["sslyze>=7.0.1"]
+dev = ["pytest>=8"]
+
+[project.urls]
+Homepage = "https://github.com/Julian-Schwabecher/quantumcrypt"
+
+[project.scripts]
+pqcscan = "pqcscan.cli:main"
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+pqcscan = ["rules/**/*.yaml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]

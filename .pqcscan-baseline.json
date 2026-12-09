@@ -1,0 +1,197 @@
+{
+  "suppressions": [
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:0134bcab-8649-5c6a-9b3a-1d410532c407",
+      "location": "benchmark/corpus/planted-vulnerable/go/main.go",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:03956aa0-6a42-5529-a251-2eb5c64ae12e",
+      "location": "benchmark/corpus/planted-vulnerable/python/bad_ignore.py",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:05513d66-d166-591d-b35b-65a23d1de92f",
+      "location": "benchmark/corpus/planted-vulnerable/python/vulnerable.py",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "EdDSA",
+      "id": "urn:uuid:078658b0-bcc4-5f77-a953-8562d0c7b361",
+      "location": "benchmark/corpus/planted-vulnerable/python/vulnerable.py",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:0b77d18c-315f-530b-9907-10ba631d2320",
+      "location": "benchmark/corpus/planted-vulnerable/java/CryptoDemo.java",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DH",
+      "id": "urn:uuid:0eade2e5-56fa-5a29-a52b-acac3bb4b319",
+      "location": "benchmark/corpus/planted-vulnerable/java/CryptoDemo.java",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:12f12acc-94d7-5b96-9faf-e6a0ce59d63a",
+      "location": "rsa",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "EdDSA",
+      "id": "urn:uuid:18a33365-4134-5318-bce2-1f8917ef1b7f",
+      "location": "benchmark/corpus/planted-vulnerable/go/main.go",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:1b7978b6-608a-53de-a685-1da611261dd8",
+      "location": "ecPublicKey",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:1ca8485b-2d60-5dad-b227-513a4519d75c",
+      "location": "benchmark/corpus/planted-vulnerable/go/main.go",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:1d9f2ef5-8d7b-51b6-bc87-ae5e702ecbb1",
+      "location": "benchmark/corpus/planted-vulnerable/nginx/nginx.conf",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:3185ec43-46a9-557d-b277-c37d63fd66ed",
+      "location": "benchmark/corpus/planted-vulnerable/go/jwt.go",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:353a84f8-1ed7-5ff6-9b49-2fa40f2a139b",
+      "location": "benchmark/corpus/planted-vulnerable/java/CryptoDemo.java",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "X25519",
+      "id": "urn:uuid:3e26166b-bb74-5066-aaf7-70fe25afa72b",
+      "location": "benchmark/corpus/planted-vulnerable/python/vulnerable.py",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:4c424f0a-896c-560b-803d-c3a2ab567937",
+      "location": "benchmark/corpus/planted-vulnerable/go/main.go",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:5267c778-7501-5a8a-a31f-b431dd713f5c",
+      "location": "benchmark/corpus/planted-vulnerable/cs/MoreCrypto.cs",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:52fcc846-2a3d-5bae-8a46-c13592ccb8e8",
+      "location": "benchmark/corpus/planted-vulnerable/java/JwtAlgorithms.java",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:53cd834b-6490-5ff0-8d7f-76a88b329092",
+      "location": "secp256r1",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:622abdc5-8011-5ae9-82f8-85554fc5516d",
+      "location": "benchmark/corpus/planted-vulnerable/java/CryptoDemo.java",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DH",
+      "id": "urn:uuid:6b68282b-a7d5-5355-b05c-067326d09edd",
+      "location": "benchmark/corpus/planted-vulnerable/python/vulnerable.py",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "X25519",
+      "id": "urn:uuid:7e481ca7-a3f4-5e72-a92a-4c981d22fbdf",
+      "location": "benchmark/corpus/planted-vulnerable/nginx/nginx.conf",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:8b420804-41a7-5b48-a1e9-1f0ca18a8bf3",
+      "location": "sha256WithRSAEncryption",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:97b988fe-8bba-5ffd-ac27-b72d7963da5f",
+      "location": "benchmark/corpus/planted-vulnerable/ts/crypto.ts",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:a3cdcd06-ba69-5df3-bdab-f9fc53e977cb",
+      "location": "benchmark/corpus/planted-vulnerable/cs/CryptoDemo.cs",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:a7be0cee-c9e7-5314-a0df-fe57cbeb76a5",
+      "location": "benchmark/corpus/planted-vulnerable/cs/CryptoDemo.cs",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:b1747b77-e458-5d2e-846e-e7e554d27d82",
+      "location": "benchmark/corpus/planted-vulnerable/ts/crypto.ts",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DSA",
+      "id": "urn:uuid:b414a46d-b6d0-515c-8932-fbee1f06821d",
+      "location": "benchmark/corpus/planted-vulnerable/java/CryptoDemo.java",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:b96cd96a-b29f-5947-bbd8-0295dbb604af",
+      "location": "benchmark/corpus/planted-vulnerable/ts/crypto.ts",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:c536ca3c-ba10-517a-ad9e-4ff5ccab4f6b",
+      "location": "benchmark/corpus/planted-vulnerable/go/main.go",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:cfce1465-4ec2-5fb5-9991-9b914c48070a",
+      "location": "pkg:pypi/rsa",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:f8f014a7-d7a8-5a96-9505-f09a517cf403",
+      "location": "benchmark/corpus/planted-vulnerable/cs/CryptoDemo.cs",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:fdcafa1f-5c9e-5349-ac40-3433ade9492e",
+      "location": "benchmark/corpus/planted-vulnerable/python/vulnerable.py",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,63 @@
+{
+  "by_tool": {
+    "cdxgen": {
+      "labels": 0,
+      "state": "skipped"
+    },
+    "config": {
+      "extras": [],
+      "labels": 2,
+      "matched": 2,
+      "missed": [],
+      "precision": 1.0,
+      "recall": 1.0
+    },
+    "semgrep": {
+      "extras": [],
+      "labels": 46,
+      "matched": 46,
+      "missed": [],
+      "precision": 1.0,
+      "recall": 1.0
+    }
+  },
+  "detectors": [
+    {
+      "detail": "local rules, metrics off, exit 0",
+      "findings": 47,
+      "name": "semgrep",
+      "state": "ok"
+    },
+    {
+      "detail": "cdxgen is not on PATH. Install @cdxgen/cdxgen 13.9.0. Source scanning continues with semgrep.",
+      "findings": 0,
+      "name": "cdxgen",
+      "state": "skipped"
+    },
+    {
+      "detail": "nginx ssl_ecdh_curve and OpenSSL Groups, local files only",
+      "findings": 2,
+      "name": "config",
+      "state": "ok"
+    },
+    {
+      "detail": "Off by default. sonar-cryptography 1.7.0 needs SonarQube; cbomkit 2.3.0 is a service. Set PQCSCAN_CBOMKIT=theia to scan certificates on disk with cbomkit-theia.",
+      "findings": 0,
+      "name": "cbomkit",
+      "state": "disabled"
+    }
+  ],
+  "false_positive_rate_on_labeled_negatives": 0.0,
+  "finding_count": 49,
+  "negative_controls": 5,
+  "negative_hits": [],
+  "product": {
+    "extras": [],
+    "labels": 48,
+    "matched": 48,
+    "missed": [],
+    "precision": 1.0,
+    "recall": 1.0
+  },
+  "suppressed_misses": []
+}

@@ -1,0 +1,209 @@
+rules:
+  - id: python-rsa-generate
+    languages: [python]
+    severity: ERROR
+    message: RSA key generation is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA
+      primitive: pke
+      confidence: high
+    pattern-either:
+      - pattern: rsa.generate_private_key(...)
+      - pattern: generate_private_key(public_exponent=$E, ...)
+
+  - id: python-ec-generate
+    languages: [python]
+    severity: ERROR
+    message: Elliptic-curve key generation is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: EC
+      primitive: key-agree
+      confidence: high
+    pattern: ec.generate_private_key(...)
+
+  - id: python-ed25519-generate
+    languages: [python]
+    severity: ERROR
+    message: Ed25519 is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: Ed25519
+      primitive: signature
+      confidence: high
+    pattern-either:
+      - pattern: ed25519.Ed25519PrivateKey.generate()
+      - pattern: Ed25519PrivateKey.generate()
+
+  - id: python-x25519-generate
+    languages: [python]
+    severity: ERROR
+    message: X25519 key agreement is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: X25519
+      primitive: key-agree
+      confidence: high
+    pattern-either:
+      - pattern: x25519.X25519PrivateKey.generate()
+      - pattern: X25519PrivateKey.generate()
+
+  - id: python-dh-parameters
+    languages: [python]
+    severity: ERROR
+    message: Finite-field Diffie-Hellman is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: DH
+      primitive: key-agree
+      confidence: high
+    pattern: dh.generate_parameters(...)
+
+  - id: python-sha1
+    languages: [python]
+    severity: WARNING
+    message: SHA-1 is a classical weakness (NIST SP 800-131A), tracked separately from the post-quantum gate.
+    metadata:
+      algorithm: SHA-1
+      primitive: hash
+      confidence: high
+    pattern-either:
+      - pattern: hashes.SHA1()
+      - pattern: hashlib.sha1(...)
+
+  - id: python-md5
+    languages: [python]
+    severity: WARNING
+    message: MD5 is a classical weakness (NIST SP 800-131A).
+    metadata:
+      algorithm: MD5
+      primitive: hash
+      confidence: high
+    pattern-either:
+      - pattern: hashes.MD5()
+      - pattern: hashlib.md5(...)
+
+  - id: python-tripledes
+    languages: [python]
+    severity: WARNING
+    message: Triple DES is a classical weakness (NIST SP 800-131A).
+    metadata:
+      algorithm: 3DES
+      primitive: block-cipher
+      confidence: high
+    pattern: algorithms.TripleDES(...)
+
+  - id: python-aes-128
+    languages: [python]
+    severity: WARNING
+    message: AES-128 is reported as a classical margin concern, not as a quantum-vulnerable public-key finding.
+    metadata:
+      algorithm: AES-128
+      primitive: block-cipher
+      confidence: high
+    pattern: algorithms.AES(os.urandom(16))
+
+  - id: python-aes-256
+    languages: [python]
+    severity: INFO
+    message: AES-256 is an acceptable symmetric cipher.
+    metadata:
+      algorithm: AES-256
+      primitive: block-cipher
+      confidence: high
+    pattern: algorithms.AES(os.urandom(32))
+
+  - id: python-aes-unknown
+    languages: [python]
+    severity: INFO
+    message: AES is used with a key whose size is not visible at this call. It is inventoried as unspecified and does not fail the post-quantum gate.
+    metadata:
+      algorithm: AES
+      primitive: block-cipher
+      confidence: medium
+    patterns:
+      - pattern: algorithms.AES($KEY)
+      - pattern-not: algorithms.AES(os.urandom(16))
+      - pattern-not: algorithms.AES(os.urandom(32))
+
+  - id: python-jwt-rsa
+    languages: [python]
+    severity: ERROR
+    message: This JWT algorithm is an RSA signature and is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    patterns:
+      - pattern-either:
+          - pattern: jwt.encode(..., algorithm=$ALG)
+          - pattern: jwt.decode(..., algorithms=[$ALG])
+          - pattern: jwt.decode(..., algorithms=[..., $ALG, ...])
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: ^"?(RS|PS)(256|384|512)"?$
+
+  - id: python-jwt-ecdsa
+    languages: [python]
+    severity: ERROR
+    message: This JWT algorithm is an ECDSA signature and is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: ECDSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    patterns:
+      - pattern: jwt.encode(..., algorithm=$ALG)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: ^"?(ES)(256|384|512)"?$
+
+  - id: python-mlkem
+    languages: [python]
+    severity: INFO
+    message: ML-KEM (FIPS 203) is PQC-ready.
+    metadata:
+      algorithm: ML-KEM
+      primitive: kem
+      confidence: high
+    pattern: mlkem.generate(...)
+
+  - id: python-mldsa
+    languages: [python]
+    severity: INFO
+    message: ML-DSA (FIPS 204) is PQC-ready.
+    metadata:
+      algorithm: ML-DSA
+      primitive: signature
+      confidence: high
+    pattern: mldsa.sign(...)
+
+  - id: python-rsa-pkcs1
+    languages: [python]
+    severity: ERROR
+    message: PKCS1 v1.5 is an RSA signature or encryption padding and is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    pattern: padding.PKCS1v15()
+
+  - id: python-rsa-pss
+    languages: [python]
+    severity: ERROR
+    message: RSA-PSS is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    pattern: padding.PSS(...)
+
+  - id: python-ecdsa-construct
+    languages: [python]
+    severity: ERROR
+    message: ECDSA is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: ECDSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    pattern: ECDSA(...)

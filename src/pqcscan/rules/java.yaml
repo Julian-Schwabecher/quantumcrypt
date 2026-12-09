@@ -1,0 +1,156 @@
+rules:
+  - id: java-kpg-rsa
+    languages: [java]
+    severity: ERROR
+    message: RSA KeyPairGenerator is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA
+      primitive: pke
+      confidence: high
+    patterns:
+      - pattern: KeyPairGenerator.getInstance($ALG)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^"?RSA"?$
+
+  - id: java-kpg-ec
+    languages: [java]
+    severity: ERROR
+    message: EC KeyPairGenerator is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: EC
+      primitive: key-agree
+      confidence: high
+    patterns:
+      - pattern: KeyPairGenerator.getInstance($ALG)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^"?EC"?$
+
+  - id: java-kpg-dsa
+    languages: [java]
+    severity: ERROR
+    message: DSA KeyPairGenerator is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: DSA
+      primitive: signature
+      confidence: high
+    patterns:
+      - pattern: KeyPairGenerator.getInstance($ALG)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^"?DSA"?$
+
+  - id: java-kpg-dh
+    languages: [java]
+    severity: ERROR
+    message: Diffie-Hellman KeyPairGenerator is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: DH
+      primitive: key-agree
+      confidence: high
+    patterns:
+      - pattern: KeyPairGenerator.getInstance($ALG)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^"?DiffieHellman"?$
+
+  - id: java-signature-rsa
+    languages: [java]
+    severity: ERROR
+    message: This Signature algorithm is RSA and is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    patterns:
+      - pattern: Signature.getInstance($ALG)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i).*RSA.*
+
+  - id: java-md5
+    languages: [java]
+    severity: WARNING
+    message: MD5 is a classical weakness.
+    metadata:
+      algorithm: MD5
+      primitive: hash
+      confidence: high
+    patterns:
+      - pattern: MessageDigest.getInstance($ALG)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^"?MD5"?$
+
+  - id: java-sha1
+    languages: [java]
+    severity: WARNING
+    message: SHA-1 is a classical weakness.
+    metadata:
+      algorithm: SHA-1
+      primitive: hash
+      confidence: high
+    patterns:
+      - pattern: MessageDigest.getInstance($ALG)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^"?SHA-?1"?$
+
+  - id: java-3des
+    languages: [java]
+    severity: WARNING
+    message: DESede is a classical weakness.
+    metadata:
+      algorithm: 3DES
+      primitive: block-cipher
+      confidence: high
+    patterns:
+      - pattern: Cipher.getInstance($ALG)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i).*DESede.*
+
+  - id: java-aes-128
+    languages: [java]
+    severity: WARNING
+    message: AES-128 is a classical margin concern, not a quantum-vulnerable public-key finding.
+    metadata:
+      algorithm: AES-128
+      primitive: block-cipher
+      confidence: high
+    pattern: KeyGenerator.getInstance("AES").init(128)
+
+  - id: java-auth0-rsa
+    languages: [java]
+    severity: ERROR
+    message: Auth0 JWT RSA256 is an RSA signature and is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    pattern-either:
+      - pattern: Algorithm.RSA256(...)
+      - pattern: Algorithm.RSA384(...)
+      - pattern: Algorithm.RSA512(...)
+      - pattern: Algorithm.RSA256PSS(...)
+      - pattern: Algorithm.RSA384PSS(...)
+      - pattern: Algorithm.RSA512PSS(...)
+      - pattern: new RSAAlgorithm(...)
+
+  - id: java-auth0-ecdsa
+    languages: [java]
+    severity: ERROR
+    message: Auth0 JWT ECDSA256 is an ECDSA signature and is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: ECDSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    pattern-either:
+      - pattern: Algorithm.ECDSA256(...)
+      - pattern: Algorithm.ECDSA384(...)
+      - pattern: Algorithm.ECDSA512(...)
+      - pattern: new ECDSAAlgorithm(...)

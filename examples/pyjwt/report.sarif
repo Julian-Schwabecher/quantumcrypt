@@ -1,0 +1,173 @@
+{
+  "$schema": "https://raw.githubusercontent.com/oasis-tcs/sarif-spec/main/sarif-2.1/schema/sarif-schema-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "jwt/algorithms.py"
+                },
+                "region": {
+                  "startLine": 766
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ECDSA (signature) at jwt/algorithms.py:766. NIST: deprecated after 2030, disallowed after 2035, any approved size. Inventory only, not a code change. This is an inventory from a rule table. It is not a result under NIST IR 8547, FIPS 203, FIPS 204, FIPS 205, CCCS ITSM.40.001, or ITSP.40.111."
+          },
+          "partialFingerprints": {
+            "pqcscanAsset/v1": "urn:uuid:54e96c2c-5290-5870-a9b6-11a57df2d15e"
+          },
+          "properties": {
+            "classification": "quantum-vulnerable",
+            "effort": "M",
+            "riskBand": "high",
+            "riskScore": 80
+          },
+          "ruleId": "pqcscan/quantum-vulnerable/ECDSA"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "jwt/algorithms.py"
+                },
+                "region": {
+                  "startLine": 683
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RSA (signature) at jwt/algorithms.py:683. NIST: deprecated after 2030, disallowed after 2035, any approved size. Inventory only, not a code change. This is an inventory from a rule table. It is not a result under NIST IR 8547, FIPS 203, FIPS 204, FIPS 205, CCCS ITSM.40.001, or ITSP.40.111."
+          },
+          "partialFingerprints": {
+            "pqcscanAsset/v1": "urn:uuid:df04fd94-69ef-5884-aed0-4e92c51bb346"
+          },
+          "properties": {
+            "classification": "quantum-vulnerable",
+            "effort": "M",
+            "riskBand": "high",
+            "riskScore": 80
+          },
+          "ruleId": "pqcscan/quantum-vulnerable/RSA"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "kind": "package",
+                  "name": "RSA"
+                }
+              ]
+            }
+          ],
+          "message": {
+            "text": "RSA (pke) at RSA. NIST: deprecated after 2030, disallowed after 2035, any approved size. Inventory only, not a code change. This is an inventory from a rule table. It is not a result under NIST IR 8547, FIPS 203, FIPS 204, FIPS 205, CCCS ITSM.40.001, or ITSP.40.111."
+          },
+          "partialFingerprints": {
+            "pqcscanAsset/v1": "urn:uuid:8cbcd3e1-593b-5565-9068-dc7134b1e114"
+          },
+          "properties": {
+            "classification": "quantum-vulnerable",
+            "effort": "M",
+            "riskBand": "medium",
+            "riskScore": 56
+          },
+          "ruleId": "pqcscan/quantum-vulnerable/RSA"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "logicalLocations": [
+                {
+                  "kind": "package",
+                  "name": "SHA256-RSA"
+                }
+              ]
+            }
+          ],
+          "message": {
+            "text": "RSA (signature) at SHA256-RSA. NIST: deprecated after 2030, disallowed after 2035, any approved size. Inventory only, not a code change. This is an inventory from a rule table. It is not a result under NIST IR 8547, FIPS 203, FIPS 204, FIPS 205, CCCS ITSM.40.001, or ITSP.40.111."
+          },
+          "partialFingerprints": {
+            "pqcscanAsset/v1": "urn:uuid:ea653de9-5c11-507e-ac85-6bd01732c984"
+          },
+          "properties": {
+            "classification": "quantum-vulnerable",
+            "effort": "M",
+            "riskBand": "medium",
+            "riskScore": 56
+          },
+          "ruleId": "pqcscan/quantum-vulnerable/RSA"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/cyclonedx/specification",
+          "name": "pqcscan",
+          "rules": [
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "NIST IR 8547 Table 2: ECDSA (FIPS 186-5) is deprecated after 2030 and disallowed after 2035 at every approved strength, including P-256, P-384, and P-521."
+              },
+              "help": {
+                "text": "NIST: deprecated after 2030, disallowed after 2035, any approved size. This alert is an inventory row. It is not a patch. This is an inventory from a rule table. It is not a result under NIST IR 8547, FIPS 203, FIPS 204, FIPS 205, CCCS ITSM.40.001, or ITSP.40.111."
+              },
+              "id": "pqcscan/quantum-vulnerable/ECDSA",
+              "name": "ECDSA",
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "pqc",
+                  "quantum-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "ECDSA is quantum-vulnerable at every approved size"
+              }
+            },
+            {
+              "defaultConfiguration": {
+                "level": "error"
+              },
+              "fullDescription": {
+                "text": "NIST IR 8547 Tables 2 and 4: RSA signatures (FIPS 186-5) and RSA key establishment (SP 800-56B) are deprecated after 2030 and disallowed after 2035 at every strength of at least 112 bits. JWT RS* and PS* are RSA signatures."
+              },
+              "help": {
+                "text": "NIST: deprecated after 2030, disallowed after 2035, any approved size. This alert is an inventory row. It is not a patch. This is an inventory from a rule table. It is not a result under NIST IR 8547, FIPS 203, FIPS 204, FIPS 205, CCCS ITSM.40.001, or ITSP.40.111."
+              },
+              "id": "pqcscan/quantum-vulnerable/RSA",
+              "name": "RSA",
+              "properties": {
+                "tags": [
+                  "cryptography",
+                  "pqc",
+                  "quantum-vulnerable"
+                ]
+              },
+              "shortDescription": {
+                "text": "RSA is quantum-vulnerable at every approved size"
+              }
+            }
+          ],
+          "version": "0.1.0"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

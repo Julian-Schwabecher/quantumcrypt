@@ -1,0 +1,62 @@
+rules:
+  - id: js-rsa-keypair
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: RSA key generation is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA
+      primitive: pke
+      confidence: high
+    pattern-either:
+      - pattern: $C.generateKeyPairSync("rsa", ...)
+      - pattern: $C.generateKeyPair("rsa", ...)
+
+  - id: js-ec-keypair
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: EC key generation is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: EC
+      primitive: key-agree
+      confidence: high
+    pattern-either:
+      - pattern: $C.generateKeyPairSync("ec", ...)
+      - pattern: $C.generateKeyPair("ec", ...)
+
+  - id: js-sha1
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: SHA-1 is a classical weakness.
+    metadata:
+      algorithm: SHA-1
+      primitive: hash
+      confidence: high
+    pattern-either:
+      - pattern: $C.createHash("sha1")
+      - pattern: $C.createHash("sha-1")
+
+  - id: js-md5
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: MD5 is a classical weakness.
+    metadata:
+      algorithm: MD5
+      primitive: hash
+      confidence: high
+    pattern: $C.createHash("md5")
+
+  - id: js-jwt-rsa
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: This JWT signing algorithm is RSA and is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    pattern-either:
+      - pattern: '$J.sign(..., {algorithm: "RS256"})'
+      - pattern: '$J.sign(..., {algorithm: "RS256", ...})'
+      - pattern: '$J.sign(..., {algorithm: "RS384"})'
+      - pattern: '$J.sign(..., {algorithm: "RS512"})'
+      - pattern: '$J.sign(..., {algorithm: "PS256"})'

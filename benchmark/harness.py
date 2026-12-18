@@ -2,6 +2,9 @@
 
 Precision and recall are computed only where a line is labeled. Public
 repositories are counted, not scored: they have no ground truth.
+
+A label names its line with a `marker:` comment on that line, or with `line`
+where the file cannot carry a comment, such as a certificate.
 """
 
 from __future__ import annotations
@@ -16,11 +19,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from pqcscan.model import Asset  # noqa: E402
+from pqcscan.report import is_fixture  # noqa: E402
 from pqcscan.scan import run_scan  # noqa: E402
 
 CORPUS = Path(__file__).resolve().parent / "corpus"
 TRUTH = CORPUS / "ground-truth.json"
 LINE_WINDOW = 0
+LOCAL_TOOLS = ("semgrep", "config", "keys")
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -34,28 +39,31 @@ def main(argv: list[str] | None = None) -> int:
     product = summary["product"]
     if product["recall"] < 1 or product["precision"] < 1 or summary["negative_hits"]:
         return 1
-    if summary["suppressed_misses"]:
+    if summary["suppressed_misses"] or summary["fixture_misses"]:
         return 1
     return 0
 
 
 def score_corpus() -> dict:
-    result = run_scan(str(CORPUS), ROOT / "pqcscan-out", write=False)
+    result = run_scan(str(CORPUS), ROOT / "pqcscan-out", write=False, use_baseline=False)
     hits = _hits(result.assets)
     truth = json.loads(TRUTH.read_text(encoding="utf-8"))
     lines = _marker_lines(CORPUS)
     detectors = {status.name: status.state for status in result.statuses}
-    code_hits = [hit for hit in hits if set(hit["sources"]) & {"semgrep", "config"}]
-    product = _score(truth["positives"], code_hits, lines, tool=None)
+    code_hits = [hit for hit in hits if set(hit["sources"]) & set(LOCAL_TOOLS)]
+    product = _score(truth["positives"] + truth.get("fixtures", []), code_hits, lines, tool=None)
     by_tool = {}
-    for tool in ("semgrep", "config", "cdxgen"):
-        labels = [label for label in truth["positives"] if tool in label.get("tools", [])]
+    for tool in (*LOCAL_TOOLS, "cdxgen"):
+        labels = [
+            label for label in truth["positives"] + truth.get("fixtures", []) if tool in label.get("tools", [])
+        ]
         if not labels or detectors.get(tool) != "ok":
             by_tool[tool] = {"state": detectors.get(tool, "skipped"), "labels": len(labels)}
             continue
         by_tool[tool] = _score(labels, [hit for hit in hits if tool in hit["sources"]], lines, tool=tool)
     negatives = _negative_hits(truth["negatives"], [hit for hit in hits if not hit["suppressed"]], lines)
     suppressed_misses = _suppressed_misses(truth["suppressed"], hits, lines)
+    fixture_misses = _fixture_misses(truth.get("fixtures", []), hits, lines)
     return {
         "detectors": [
             {"name": status.name, "state": status.state, "findings": status.finding_count, "detail": status.detail}
@@ -69,6 +77,7 @@ def score_corpus() -> dict:
             len(negatives) / len(truth["negatives"]) if truth["negatives"] else 0
         ),
         "suppressed_misses": suppressed_misses,
+        "fixture_misses": fixture_misses,
         "finding_count": len(hits),
     }
 
@@ -87,6 +96,7 @@ def _hits(assets: list[Asset]) -> list[dict]:
                     "classification": asset.classification,
                     "sources": list(asset.sources),
                     "suppressed": asset.suppressed,
+                    "fixture": is_fixture(asset),
                 }
             )
     return rows
@@ -117,7 +127,7 @@ def _score(labels: list[dict], hits: list[dict], lines: dict[tuple[str, str], in
     missed = []
     active_indexes = [index for index, hit in enumerate(hits) if not hit["suppressed"]]
     for label in labels:
-        line = lines.get((label["path"], label["marker"]))
+        line = _line(label, lines)
         found_at = None
         for index in active_indexes:
             if index in used:
@@ -126,7 +136,7 @@ def _score(labels: list[dict], hits: list[dict], lines: dict[tuple[str, str], in
                 found_at = index
                 break
         if found_at is None:
-            missed.append(f"{label['path']} {label['marker']} {label.get('algorithm', '')}")
+            missed.append(f"{label['path']} {_name(label)} {label.get('algorithm', '')}")
         else:
             used.add(found_at)
             matched += 1
@@ -167,7 +177,7 @@ def _same(hit: dict, label: dict, line: int | None) -> bool:
 def _negative_hits(labels: list[dict], hits: list[dict], lines: dict[tuple[str, str], int]) -> list[str]:
     bad = []
     for label in labels:
-        line = lines.get((label["path"], label["marker"]))
+        line = _line(label, lines)
         for hit in hits:
             if line is None or hit["line"] is None:
                 continue
@@ -180,7 +190,7 @@ def _negative_hits(labels: list[dict], hits: list[dict], lines: dict[tuple[str, 
 def _suppressed_misses(labels: list[dict], hits: list[dict], lines: dict[tuple[str, str], int]) -> list[str]:
     misses = []
     for label in labels:
-        line = lines.get((label["path"], label["marker"]))
+        line = _line(label, lines)
         suppressed = [
             hit
             for hit in hits
@@ -196,6 +206,29 @@ def _suppressed_misses(labels: list[dict], hits: list[dict], lines: dict[tuple[s
         elif not suppressed:
             misses.append(f"{label['path']} {label['marker']} was not found")
     return misses
+
+
+def _fixture_misses(labels: list[dict], hits: list[dict], lines: dict[tuple[str, str], int]) -> list[str]:
+    """A fixture label must be found, and the report must park it as a test tree."""
+    misses = []
+    for label in labels:
+        line = _line(label, lines)
+        found = [hit for hit in hits if _same(hit, label, line)]
+        if not found:
+            misses.append(f"{label['path']} {_name(label)} was not found")
+        elif not all(hit["fixture"] for hit in found):
+            misses.append(f"{label['path']} {_name(label)} was not treated as a test tree")
+    return misses
+
+
+def _line(label: dict, lines: dict[tuple[str, str], int]) -> int | None:
+    if isinstance(label.get("line"), int):
+        return label["line"]
+    return lines.get((label["path"], label.get("marker", "")))
+
+
+def _name(label: dict) -> str:
+    return label.get("marker") or f"line {label.get('line')}"
 
 
 def _print(summary: dict) -> None:
@@ -225,6 +258,8 @@ def _print(summary: dict) -> None:
         print(f"  {item}")
     for item in summary["suppressed_misses"]:
         print(f"suppressed miss: {item}")
+    for item in summary["fixture_misses"]:
+        print(f"fixture miss: {item}")
 
 
 if __name__ == "__main__":

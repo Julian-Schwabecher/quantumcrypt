@@ -2,13 +2,224 @@
   "bomFormat": "CycloneDX",
   "components": [
     {
-      "bom-ref": "urn:uuid:54e96c2c-5290-5870-a9b6-11a57df2d15e",
+      "bom-ref": "urn:uuid:1a7a39c7-8d05-5e47-bfcf-756c7f77eced",
       "cryptoProperties": {
         "algorithmProperties": {
+          "nistQuantumSecurityLevel": 0,
+          "primitive": "signature"
+        },
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.12"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "line": 516,
+            "location": "tests/test_api_jwt.py"
+          }
+        ]
+      },
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "pqcscan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscan:confidence",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:context",
+          "value": "auth-signing"
+        },
+        {
+          "name": "pqcscan:effort",
+          "value": "M"
+        },
+        {
+          "name": "pqcscan:location-kind",
+          "value": "file"
+        },
+        {
+          "name": "pqcscan:risk-band",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:risk-score",
+          "value": "80"
+        },
+        {
+          "name": "pqcscan:rule",
+          "value": "rsa"
+        },
+        {
+          "name": "pqcscan:sources",
+          "value": "semgrep"
+        },
+        {
+          "name": "pqcscan:suppressed",
+          "value": "false"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "urn:uuid:2828f775-691a-5308-b3b8-38c27c72a5ec",
+      "cryptoProperties": {
+        "algorithmProperties": {
+          "curve": "secp256r1",
+          "nistQuantumSecurityLevel": 0,
+          "parameterSetIdentifier": "secp256r1",
           "primitive": "signature"
         },
         "assetType": "algorithm",
         "oid": "1.2.840.10045.4.3.2"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "line": 440,
+            "location": "tests/test_api_jwt.py"
+          },
+          {
+            "line": 472,
+            "location": "tests/test_api_jwt.py"
+          },
+          {
+            "line": 483,
+            "location": "tests/test_api_jwt.py"
+          },
+          {
+            "line": 489,
+            "location": "tests/test_api_jwt.py"
+          }
+        ]
+      },
+      "name": "ECDSA",
+      "properties": [
+        {
+          "name": "pqcscan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscan:confidence",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:context",
+          "value": "auth-signing"
+        },
+        {
+          "name": "pqcscan:effort",
+          "value": "M"
+        },
+        {
+          "name": "pqcscan:location-kind",
+          "value": "file"
+        },
+        {
+          "name": "pqcscan:risk-band",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:risk-score",
+          "value": "80"
+        },
+        {
+          "name": "pqcscan:rule",
+          "value": "ecdsa"
+        },
+        {
+          "name": "pqcscan:sources",
+          "value": "semgrep"
+        },
+        {
+          "name": "pqcscan:suppressed",
+          "value": "false"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "urn:uuid:4876621b-1b17-56d9-8557-a294bb0c124f",
+      "cryptoProperties": {
+        "algorithmProperties": {
+          "curve": "secp256r1",
+          "nistQuantumSecurityLevel": 0,
+          "parameterSetIdentifier": "secp256r1",
+          "primitive": "signature"
+        },
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "line": 1,
+            "location": "tests/keys/testkey_ec_ssh.pub"
+          }
+        ]
+      },
+      "name": "ECDSA",
+      "properties": [
+        {
+          "name": "pqcscan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscan:confidence",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:context",
+          "value": "ssh"
+        },
+        {
+          "name": "pqcscan:detail",
+          "value": "public key"
+        },
+        {
+          "name": "pqcscan:effort",
+          "value": "M"
+        },
+        {
+          "name": "pqcscan:location-kind",
+          "value": "file"
+        },
+        {
+          "name": "pqcscan:risk-band",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscan:risk-score",
+          "value": "65"
+        },
+        {
+          "name": "pqcscan:rule",
+          "value": "ecdsa"
+        },
+        {
+          "name": "pqcscan:sources",
+          "value": "keys"
+        },
+        {
+          "name": "pqcscan:suppressed",
+          "value": "false"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "urn:uuid:54e96c2c-5290-5870-a9b6-11a57df2d15e",
+      "cryptoProperties": {
+        "algorithmProperties": {
+          "nistQuantumSecurityLevel": 0,
+          "primitive": "signature"
+        },
+        "assetType": "algorithm"
       },
       "evidence": {
         "occurrences": [
@@ -68,23 +279,29 @@
       "type": "cryptographic-asset"
     },
     {
-      "bom-ref": "urn:uuid:614edfd2-9212-505a-9f36-3d43c99f0361",
+      "bom-ref": "urn:uuid:7a2d0d11-2ab4-597b-bb7b-252845fb5bb2",
       "cryptoProperties": {
         "algorithmProperties": {
-          "parameterSetIdentifier": "2048",
-          "primitive": "pke"
+          "curve": "secp256r1",
+          "nistQuantumSecurityLevel": 0,
+          "parameterSetIdentifier": "secp256r1",
+          "primitive": "key-agree"
         },
         "assetType": "related-crypto-material",
-        "oid": "1.2.840.113549.1.1.1"
+        "oid": "1.2.840.10045.2.1",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key"
+        }
       },
       "evidence": {
         "occurrences": [
           {
-            "location": "tests/keys/testkey_rsa.cer"
+            "line": 1,
+            "location": "tests/keys/testkey_ec.pub"
           }
         ]
       },
-      "name": "RSA",
+      "name": "ECDH",
       "properties": [
         {
           "name": "pqcscan:classification",
@@ -92,15 +309,19 @@
         },
         {
           "name": "pqcscan:confidence",
-          "value": "medium"
+          "value": "high"
         },
         {
           "name": "pqcscan:context",
           "value": "unspecified"
         },
         {
+          "name": "pqcscan:detail",
+          "value": "public key"
+        },
+        {
           "name": "pqcscan:effort",
-          "value": "M"
+          "value": "L"
         },
         {
           "name": "pqcscan:location-kind",
@@ -116,11 +337,11 @@
         },
         {
           "name": "pqcscan:rule",
-          "value": "rsa"
+          "value": "ecdh"
         },
         {
           "name": "pqcscan:sources",
-          "value": "cdxgen"
+          "value": "keys"
         },
         {
           "name": "pqcscan:suppressed",
@@ -133,14 +354,21 @@
       "bom-ref": "urn:uuid:80637521-854c-564b-b1b7-c9f4e0c1f942",
       "cryptoProperties": {
         "algorithmProperties": {
+          "nistQuantumSecurityLevel": 0,
+          "parameterSetIdentifier": "2048",
           "primitive": "pke"
         },
         "assetType": "related-crypto-material",
-        "oid": "1.2.840.113549.1.1.1"
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "size": 2048,
+          "type": "public-key"
+        }
       },
       "evidence": {
         "occurrences": [
           {
+            "line": 1,
             "location": "tests/keys/testkey2_rsa.pub.pem"
           }
         ]
@@ -153,11 +381,15 @@
         },
         {
           "name": "pqcscan:confidence",
-          "value": "medium"
+          "value": "high"
         },
         {
           "name": "pqcscan:context",
           "value": "unspecified"
+        },
+        {
+          "name": "pqcscan:detail",
+          "value": "public key"
         },
         {
           "name": "pqcscan:effort",
@@ -181,7 +413,7 @@
         },
         {
           "name": "pqcscan:sources",
-          "value": "cdxgen"
+          "value": "keys"
         },
         {
           "name": "pqcscan:suppressed",
@@ -191,13 +423,235 @@
       "type": "cryptographic-asset"
     },
     {
-      "bom-ref": "urn:uuid:8cbcd3e1-593b-5565-9068-dc7134b1e114",
+      "bom-ref": "urn:uuid:83cd2be0-e6ad-544e-9123-352c0d14d463",
       "cryptoProperties": {
         "algorithmProperties": {
-          "primitive": "pke"
+          "curve": "Ed25519",
+          "nistQuantumSecurityLevel": 0,
+          "parameterSetIdentifier": "Ed25519",
+          "primitive": "signature"
         },
         "assetType": "algorithm",
-        "oid": "1.2.840.113549.1.1.1"
+        "oid": "1.3.101.112"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "line": 1114,
+            "location": "jwt/algorithms.py"
+          }
+        ]
+      },
+      "name": "EdDSA",
+      "properties": [
+        {
+          "name": "pqcscan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscan:confidence",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:context",
+          "value": "auth-signing"
+        },
+        {
+          "name": "pqcscan:effort",
+          "value": "M"
+        },
+        {
+          "name": "pqcscan:location-kind",
+          "value": "file"
+        },
+        {
+          "name": "pqcscan:risk-band",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:risk-score",
+          "value": "80"
+        },
+        {
+          "name": "pqcscan:rule",
+          "value": "eddsa"
+        },
+        {
+          "name": "pqcscan:sources",
+          "value": "semgrep"
+        },
+        {
+          "name": "pqcscan:suppressed",
+          "value": "false"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "urn:uuid:8bc4bade-760e-5206-937c-e6096b0c09a9",
+      "cryptoProperties": {
+        "algorithmProperties": {
+          "curve": "Ed25519",
+          "nistQuantumSecurityLevel": 0,
+          "parameterSetIdentifier": "Ed25519",
+          "primitive": "signature"
+        },
+        "assetType": "related-crypto-material",
+        "oid": "1.3.101.112",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "line": 1,
+            "location": "tests/keys/testkey_ed25519.pub"
+          }
+        ]
+      },
+      "name": "EdDSA",
+      "properties": [
+        {
+          "name": "pqcscan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscan:confidence",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:context",
+          "value": "ssh"
+        },
+        {
+          "name": "pqcscan:detail",
+          "value": "public key"
+        },
+        {
+          "name": "pqcscan:effort",
+          "value": "M"
+        },
+        {
+          "name": "pqcscan:location-kind",
+          "value": "file"
+        },
+        {
+          "name": "pqcscan:risk-band",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscan:risk-score",
+          "value": "65"
+        },
+        {
+          "name": "pqcscan:rule",
+          "value": "eddsa"
+        },
+        {
+          "name": "pqcscan:sources",
+          "value": "keys"
+        },
+        {
+          "name": "pqcscan:suppressed",
+          "value": "false"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "urn:uuid:8ea67cfd-a6bb-547f-8973-135cf2baa556",
+      "cryptoProperties": {
+        "algorithmProperties": {
+          "nistQuantumSecurityLevel": 0,
+          "parameterSetIdentifier": "1024",
+          "primitive": "pke"
+        },
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "size": 1024,
+          "type": "public-key"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "line": 1,
+            "location": "tests/keys/testkey_pkcs1.pub.pem"
+          }
+        ]
+      },
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "pqcscan:classical-note",
+          "value": "RSA-1024 is also below the classical 2048-bit floor."
+        },
+        {
+          "name": "pqcscan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscan:confidence",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:context",
+          "value": "unspecified"
+        },
+        {
+          "name": "pqcscan:detail",
+          "value": "public key"
+        },
+        {
+          "name": "pqcscan:effort",
+          "value": "M"
+        },
+        {
+          "name": "pqcscan:location-kind",
+          "value": "file"
+        },
+        {
+          "name": "pqcscan:risk-band",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscan:risk-score",
+          "value": "55"
+        },
+        {
+          "name": "pqcscan:rule",
+          "value": "rsa"
+        },
+        {
+          "name": "pqcscan:sources",
+          "value": "keys"
+        },
+        {
+          "name": "pqcscan:suppressed",
+          "value": "false"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "urn:uuid:a0a28f41-382f-5f24-91dc-b835ecf37800",
+      "cryptoProperties": {
+        "algorithmProperties": {
+          "nistQuantumSecurityLevel": 0,
+          "primitive": "signature"
+        },
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.11"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "line": 311,
+            "location": "tests/test_jwks_client.py"
+          }
+        ]
       },
       "name": "RSA",
       "properties": [
@@ -207,11 +661,11 @@
         },
         {
           "name": "pqcscan:confidence",
-          "value": "medium"
+          "value": "high"
         },
         {
           "name": "pqcscan:context",
-          "value": "unspecified"
+          "value": "auth-signing"
         },
         {
           "name": "pqcscan:effort",
@@ -219,15 +673,15 @@
         },
         {
           "name": "pqcscan:location-kind",
-          "value": "package"
+          "value": "file"
         },
         {
           "name": "pqcscan:risk-band",
-          "value": "medium"
+          "value": "high"
         },
         {
           "name": "pqcscan:risk-score",
-          "value": "56"
+          "value": "80"
         },
         {
           "name": "pqcscan:rule",
@@ -235,7 +689,302 @@
         },
         {
           "name": "pqcscan:sources",
-          "value": "cdxgen"
+          "value": "semgrep"
+        },
+        {
+          "name": "pqcscan:suppressed",
+          "value": "false"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "urn:uuid:a38b63ba-57b8-5517-9d30-518ed946067e",
+      "cryptoProperties": {
+        "algorithmProperties": {
+          "curve": "secp256r1",
+          "nistQuantumSecurityLevel": 0,
+          "parameterSetIdentifier": "secp256r1",
+          "primitive": "signature"
+        },
+        "assetType": "algorithm",
+        "oid": "1.2.840.10045.4.3.2"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "line": 1687,
+            "location": "tests/test_algorithms.py"
+          },
+          {
+            "line": 1695,
+            "location": "tests/test_algorithms.py"
+          },
+          {
+            "line": 1704,
+            "location": "tests/test_algorithms.py"
+          },
+          {
+            "line": 1712,
+            "location": "tests/test_algorithms.py"
+          }
+        ]
+      },
+      "name": "ECDSA",
+      "properties": [
+        {
+          "name": "pqcscan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscan:confidence",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:context",
+          "value": "auth-signing"
+        },
+        {
+          "name": "pqcscan:effort",
+          "value": "M"
+        },
+        {
+          "name": "pqcscan:location-kind",
+          "value": "file"
+        },
+        {
+          "name": "pqcscan:risk-band",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:risk-score",
+          "value": "80"
+        },
+        {
+          "name": "pqcscan:rule",
+          "value": "ecdsa"
+        },
+        {
+          "name": "pqcscan:sources",
+          "value": "semgrep"
+        },
+        {
+          "name": "pqcscan:suppressed",
+          "value": "false"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "urn:uuid:c3284a65-1102-5210-9516-b4d8398ad33d",
+      "cryptoProperties": {
+        "algorithmProperties": {
+          "curve": "secp256r1",
+          "nistQuantumSecurityLevel": 0,
+          "parameterSetIdentifier": "secp256r1",
+          "primitive": "signature"
+        },
+        "assetType": "algorithm",
+        "oid": "1.2.840.10045.4.3.2"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "line": 229,
+            "location": "tests/test_api_jws.py"
+          },
+          {
+            "line": 244,
+            "location": "tests/test_api_jws.py"
+          },
+          {
+            "line": 442,
+            "location": "tests/test_api_jws.py"
+          }
+        ]
+      },
+      "name": "ECDSA",
+      "properties": [
+        {
+          "name": "pqcscan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscan:confidence",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:context",
+          "value": "auth-signing"
+        },
+        {
+          "name": "pqcscan:effort",
+          "value": "M"
+        },
+        {
+          "name": "pqcscan:location-kind",
+          "value": "file"
+        },
+        {
+          "name": "pqcscan:risk-band",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:risk-score",
+          "value": "80"
+        },
+        {
+          "name": "pqcscan:rule",
+          "value": "ecdsa"
+        },
+        {
+          "name": "pqcscan:sources",
+          "value": "semgrep"
+        },
+        {
+          "name": "pqcscan:suppressed",
+          "value": "false"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "urn:uuid:c5101a65-5ff6-5bcb-884f-a26590d24f67",
+      "cryptoProperties": {
+        "algorithmProperties": {
+          "nistQuantumSecurityLevel": 0,
+          "parameterSetIdentifier": "2048",
+          "primitive": "signature"
+        },
+        "assetType": "certificate",
+        "certificateProperties": {
+          "notValidAfter": "2018-03-17T01:16:14+00:00",
+          "notValidBefore": "2015-03-18T01:16:14+00:00",
+          "subjectName": "OU=Test Certificate,O=PyJWT,L=Austin,ST=Texas,C=US"
+        },
+        "oid": "1.2.840.113549.1.1.1"
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "line": 1,
+            "location": "tests/keys/testkey_rsa.cer"
+          }
+        ]
+      },
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "pqcscan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscan:confidence",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:context",
+          "value": "auth-signing"
+        },
+        {
+          "name": "pqcscan:detail",
+          "value": "certificate key"
+        },
+        {
+          "name": "pqcscan:effort",
+          "value": "L"
+        },
+        {
+          "name": "pqcscan:location-kind",
+          "value": "file"
+        },
+        {
+          "name": "pqcscan:risk-band",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:risk-score",
+          "value": "80"
+        },
+        {
+          "name": "pqcscan:rule",
+          "value": "rsa"
+        },
+        {
+          "name": "pqcscan:sources",
+          "value": "keys"
+        },
+        {
+          "name": "pqcscan:suppressed",
+          "value": "false"
+        }
+      ],
+      "type": "cryptographic-asset"
+    },
+    {
+      "bom-ref": "urn:uuid:c5d8a882-8e4d-5448-bcb0-3c071c7e935e",
+      "cryptoProperties": {
+        "algorithmProperties": {
+          "nistQuantumSecurityLevel": 0,
+          "parameterSetIdentifier": "2048",
+          "primitive": "pke"
+        },
+        "assetType": "related-crypto-material",
+        "oid": "1.2.840.113549.1.1.1",
+        "relatedCryptoMaterialProperties": {
+          "size": 2048,
+          "type": "public-key"
+        }
+      },
+      "evidence": {
+        "occurrences": [
+          {
+            "line": 1,
+            "location": "tests/keys/testkey_rsa.pub"
+          }
+        ]
+      },
+      "name": "RSA",
+      "properties": [
+        {
+          "name": "pqcscan:classification",
+          "value": "quantum-vulnerable"
+        },
+        {
+          "name": "pqcscan:confidence",
+          "value": "high"
+        },
+        {
+          "name": "pqcscan:context",
+          "value": "ssh"
+        },
+        {
+          "name": "pqcscan:detail",
+          "value": "public key"
+        },
+        {
+          "name": "pqcscan:effort",
+          "value": "M"
+        },
+        {
+          "name": "pqcscan:location-kind",
+          "value": "file"
+        },
+        {
+          "name": "pqcscan:risk-band",
+          "value": "medium"
+        },
+        {
+          "name": "pqcscan:risk-score",
+          "value": "65"
+        },
+        {
+          "name": "pqcscan:rule",
+          "value": "rsa"
+        },
+        {
+          "name": "pqcscan:sources",
+          "value": "keys"
         },
         {
           "name": "pqcscan:suppressed",
@@ -248,6 +997,7 @@
       "bom-ref": "urn:uuid:df04fd94-69ef-5884-aed0-4e92c51bb346",
       "cryptoProperties": {
         "algorithmProperties": {
+          "nistQuantumSecurityLevel": 0,
           "primitive": "signature"
         },
         "assetType": "algorithm",
@@ -319,73 +1069,24 @@
       "type": "cryptographic-asset"
     },
     {
-      "bom-ref": "urn:uuid:ea653de9-5c11-507e-ac85-6bd01732c984",
-      "cryptoProperties": {
-        "algorithmProperties": {
-          "primitive": "signature"
-        },
-        "assetType": "algorithm",
-        "oid": "1.2.840.113549.1.1.11"
-      },
-      "name": "RSA",
-      "properties": [
-        {
-          "name": "pqcscan:classification",
-          "value": "quantum-vulnerable"
-        },
-        {
-          "name": "pqcscan:confidence",
-          "value": "medium"
-        },
-        {
-          "name": "pqcscan:context",
-          "value": "unspecified"
-        },
-        {
-          "name": "pqcscan:effort",
-          "value": "M"
-        },
-        {
-          "name": "pqcscan:location-kind",
-          "value": "package"
-        },
-        {
-          "name": "pqcscan:risk-band",
-          "value": "medium"
-        },
-        {
-          "name": "pqcscan:risk-score",
-          "value": "56"
-        },
-        {
-          "name": "pqcscan:rule",
-          "value": "rsa"
-        },
-        {
-          "name": "pqcscan:sources",
-          "value": "cdxgen"
-        },
-        {
-          "name": "pqcscan:suppressed",
-          "value": "false"
-        }
-      ],
-      "type": "cryptographic-asset"
-    },
-    {
       "bom-ref": "urn:uuid:ea99dec5-429a-5b0d-a13d-14b367179bdd",
       "cryptoProperties": {
         "algorithmProperties": {
           "curve": "Ed25519",
+          "nistQuantumSecurityLevel": 0,
           "parameterSetIdentifier": "Ed25519",
           "primitive": "signature"
         },
         "assetType": "related-crypto-material",
-        "oid": "1.3.101.112"
+        "oid": "1.3.101.112",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key"
+        }
       },
       "evidence": {
         "occurrences": [
           {
+            "line": 1,
             "location": "tests/keys/testkey_ed25519.pub.pem"
           }
         ]
@@ -398,11 +1099,15 @@
         },
         {
           "name": "pqcscan:confidence",
-          "value": "medium"
+          "value": "high"
         },
         {
           "name": "pqcscan:context",
           "value": "unspecified"
+        },
+        {
+          "name": "pqcscan:detail",
+          "value": "public key"
         },
         {
           "name": "pqcscan:effort",
@@ -426,7 +1131,7 @@
         },
         {
           "name": "pqcscan:sources",
-          "value": "cdxgen"
+          "value": "keys"
         },
         {
           "name": "pqcscan:suppressed",
@@ -440,15 +1145,20 @@
       "cryptoProperties": {
         "algorithmProperties": {
           "curve": "Ed25519",
+          "nistQuantumSecurityLevel": 0,
           "parameterSetIdentifier": "Ed25519",
           "primitive": "signature"
         },
         "assetType": "related-crypto-material",
-        "oid": "1.3.101.112"
+        "oid": "1.3.101.112",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key"
+        }
       },
       "evidence": {
         "occurrences": [
           {
+            "line": 1,
             "location": "tests/keys/testkey_ed25519.pem"
           }
         ]
@@ -461,11 +1171,15 @@
         },
         {
           "name": "pqcscan:confidence",
-          "value": "medium"
+          "value": "high"
         },
         {
           "name": "pqcscan:context",
           "value": "unspecified"
+        },
+        {
+          "name": "pqcscan:detail",
+          "value": "private key"
         },
         {
           "name": "pqcscan:effort",
@@ -489,7 +1203,7 @@
         },
         {
           "name": "pqcscan:sources",
-          "value": "cdxgen"
+          "value": "keys"
         },
         {
           "name": "pqcscan:suppressed",
@@ -499,33 +1213,40 @@
       "type": "cryptographic-asset"
     },
     {
-      "bom-ref": "urn:uuid:f850ef7c-70ed-5091-b69b-08ae2daf9ec2",
+      "bom-ref": "urn:uuid:f37561ed-b9c6-556c-9c25-22813862fb32",
       "cryptoProperties": {
         "algorithmProperties": {
-          "primitive": "unknown"
+          "nistQuantumSecurityLevel": 0,
+          "primitive": "signature"
         },
-        "assetType": "certificate"
+        "assetType": "algorithm",
+        "oid": "1.2.840.113549.1.1.12"
       },
       "evidence": {
         "occurrences": [
           {
-            "location": "tests/keys/testkey_rsa.cer"
+            "line": 468,
+            "location": "tests/test_api_jws.py"
+          },
+          {
+            "line": 569,
+            "location": "tests/test_api_jws.py"
           }
         ]
       },
-      "name": "Test Certificate",
+      "name": "RSA",
       "properties": [
         {
           "name": "pqcscan:classification",
-          "value": "unspecified"
+          "value": "quantum-vulnerable"
         },
         {
           "name": "pqcscan:confidence",
-          "value": "medium"
+          "value": "high"
         },
         {
           "name": "pqcscan:context",
-          "value": "unspecified"
+          "value": "auth-signing"
         },
         {
           "name": "pqcscan:effort",
@@ -537,79 +1258,19 @@
         },
         {
           "name": "pqcscan:risk-band",
-          "value": "info"
+          "value": "high"
         },
         {
           "name": "pqcscan:risk-score",
-          "value": "13"
+          "value": "80"
         },
         {
           "name": "pqcscan:rule",
-          "value": "unspecified"
+          "value": "rsa"
         },
         {
           "name": "pqcscan:sources",
-          "value": "cdxgen"
-        },
-        {
-          "name": "pqcscan:suppressed",
-          "value": "false"
-        }
-      ],
-      "type": "cryptographic-asset"
-    },
-    {
-      "bom-ref": "urn:uuid:fc1d20c7-1f9b-57d4-9872-2298e977b7ec",
-      "cryptoProperties": {
-        "algorithmProperties": {
-          "primitive": "unknown"
-        },
-        "assetType": "related-crypto-material"
-      },
-      "evidence": {
-        "occurrences": [
-          {
-            "location": "tests/keys/testkey_ec.pub"
-          }
-        ]
-      },
-      "name": "testkey_ec.pub",
-      "properties": [
-        {
-          "name": "pqcscan:classification",
-          "value": "unspecified"
-        },
-        {
-          "name": "pqcscan:confidence",
-          "value": "medium"
-        },
-        {
-          "name": "pqcscan:context",
-          "value": "unspecified"
-        },
-        {
-          "name": "pqcscan:effort",
-          "value": "M"
-        },
-        {
-          "name": "pqcscan:location-kind",
-          "value": "file"
-        },
-        {
-          "name": "pqcscan:risk-band",
-          "value": "info"
-        },
-        {
-          "name": "pqcscan:risk-score",
-          "value": "13"
-        },
-        {
-          "name": "pqcscan:rule",
-          "value": "unspecified"
-        },
-        {
-          "name": "pqcscan:sources",
-          "value": "cdxgen"
+          "value": "semgrep"
         },
         {
           "name": "pqcscan:suppressed",
@@ -631,12 +1292,12 @@
           "bom-ref": "tool:pqcscan",
           "name": "pqcscan",
           "type": "application",
-          "version": "0.1.0"
+          "version": "0.2.0"
         }
       ]
     }
   },
-  "serialNumber": "urn:uuid:f126c4fb-3d7d-5282-96f3-c6367eb32b75",
+  "serialNumber": "urn:uuid:97759a55-8582-5ac0-9f77-869de97f43ef",
   "specVersion": "1.6",
   "version": 1
 }

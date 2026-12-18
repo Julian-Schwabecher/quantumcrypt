@@ -1,116 +1,110 @@
 rules:
-  - id: java-kpg-rsa
-    languages: [java]
+  # JCA names are strings, so one rule reads the name and the table in classify.py
+  # decides the class. These rules cover Java and Kotlin, which call the same API.
+  - id: jvm-key-generator
+    languages: [java, kotlin]
     severity: ERROR
-    message: RSA KeyPairGenerator is quantum-vulnerable under NIST IR 8547.
+    message: This key algorithm is named in code. The name decides the class. alg=<$ALG>
     metadata:
-      algorithm: RSA
-      primitive: pke
       confidence: high
     patterns:
-      - pattern: KeyPairGenerator.getInstance($ALG)
+      - pattern-either:
+          - pattern: KeyPairGenerator.getInstance("$ALG", ...)
+          - pattern: KeyFactory.getInstance("$ALG", ...)
       - metavariable-regex:
           metavariable: $ALG
-          regex: (?i)^"?RSA"?$
+          regex: (?i)^(RSA|RSASSA-PSS|EC|DSA|DH|DiffieHellman|Ed25519|Ed448|EdDSA|X25519|X448|ML-KEM(-\d+)?|ML-DSA(-\d+)?|SLH-DSA.*)$
 
-  - id: java-kpg-ec
-    languages: [java]
+  - id: jvm-signature
+    languages: [java, kotlin]
     severity: ERROR
-    message: EC KeyPairGenerator is quantum-vulnerable under NIST IR 8547.
+    message: This signature algorithm is named in code. The name decides the class. alg=<$ALG>
     metadata:
-      algorithm: EC
-      primitive: key-agree
-      confidence: high
-    patterns:
-      - pattern: KeyPairGenerator.getInstance($ALG)
-      - metavariable-regex:
-          metavariable: $ALG
-          regex: (?i)^"?EC"?$
-
-  - id: java-kpg-dsa
-    languages: [java]
-    severity: ERROR
-    message: DSA KeyPairGenerator is quantum-vulnerable under NIST IR 8547.
-    metadata:
-      algorithm: DSA
-      primitive: signature
-      confidence: high
-    patterns:
-      - pattern: KeyPairGenerator.getInstance($ALG)
-      - metavariable-regex:
-          metavariable: $ALG
-          regex: (?i)^"?DSA"?$
-
-  - id: java-kpg-dh
-    languages: [java]
-    severity: ERROR
-    message: Diffie-Hellman KeyPairGenerator is quantum-vulnerable under NIST IR 8547.
-    metadata:
-      algorithm: DH
-      primitive: key-agree
-      confidence: high
-    patterns:
-      - pattern: KeyPairGenerator.getInstance($ALG)
-      - metavariable-regex:
-          metavariable: $ALG
-          regex: (?i)^"?DiffieHellman"?$
-
-  - id: java-signature-rsa
-    languages: [java]
-    severity: ERROR
-    message: This Signature algorithm is RSA and is quantum-vulnerable under NIST IR 8547.
-    metadata:
-      algorithm: RSA
       primitive: signature
       confidence: high
       context: auth-signing
     patterns:
-      - pattern: Signature.getInstance($ALG)
+      - pattern: Signature.getInstance("$ALG", ...)
       - metavariable-regex:
           metavariable: $ALG
-          regex: (?i).*RSA.*
+          regex: (?i).*(RSA|ECDSA|DSA|Ed25519|Ed448|SLH-DSA).*
 
-  - id: java-md5
-    languages: [java]
-    severity: WARNING
-    message: MD5 is a classical weakness.
+  - id: jvm-key-agreement
+    languages: [java, kotlin]
+    severity: ERROR
+    message: This key agreement is named in code. The name decides the class. alg=<$ALG>
     metadata:
-      algorithm: MD5
+      primitive: key-agree
+      confidence: high
+    patterns:
+      - pattern: KeyAgreement.getInstance("$ALG", ...)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^(ECDH|ECMQV|DH|DiffieHellman|X25519|X448)$
+
+  - id: jvm-kem
+    languages: [java, kotlin]
+    severity: INFO
+    message: This KEM is named in code. The name decides the class. alg=<$ALG>
+    metadata:
+      primitive: kem
+      confidence: high
+    patterns:
+      - pattern: KEM.getInstance("$ALG", ...)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^ML-KEM.*
+
+  - id: jvm-cipher-rsa
+    languages: [java, kotlin]
+    severity: ERROR
+    message: This RSA cipher is quantum-vulnerable under NIST IR 8547. alg=<$ALG>
+    metadata:
+      primitive: pke
+      confidence: high
+    patterns:
+      - pattern: Cipher.getInstance("$ALG", ...)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^RSA($|/.*)
+
+  - id: jvm-cipher-legacy
+    languages: [java, kotlin]
+    severity: WARNING
+    message: This cipher is a classical weakness. alg=<$ALG>
+    metadata:
+      confidence: high
+    patterns:
+      - pattern: Cipher.getInstance("$ALG", ...)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^(DESede|TripleDES|DES|RC4|ARCFOUR|RC2)($|/.*)
+
+  - id: jvm-digest-legacy
+    languages: [java, kotlin]
+    severity: WARNING
+    message: This digest is a classical weakness. alg=<$ALG>
+    metadata:
       primitive: hash
       confidence: high
     patterns:
-      - pattern: MessageDigest.getInstance($ALG)
+      - pattern: MessageDigest.getInstance("$ALG", ...)
       - metavariable-regex:
           metavariable: $ALG
-          regex: (?i)^"?MD5"?$
+          regex: (?i)^(MD2|MD4|MD5|SHA|SHA-?1|SHA-?224)$
 
-  - id: java-sha1
-    languages: [java]
+  - id: jvm-mac-legacy
+    languages: [java, kotlin]
     severity: WARNING
-    message: SHA-1 is a classical weakness.
+    message: This MAC is a classical weakness. alg=<$ALG>
     metadata:
-      algorithm: SHA-1
-      primitive: hash
+      primitive: mac
       confidence: high
     patterns:
-      - pattern: MessageDigest.getInstance($ALG)
+      - pattern: Mac.getInstance("$ALG", ...)
       - metavariable-regex:
           metavariable: $ALG
-          regex: (?i)^"?SHA-?1"?$
-
-  - id: java-3des
-    languages: [java]
-    severity: WARNING
-    message: DESede is a classical weakness.
-    metadata:
-      algorithm: 3DES
-      primitive: block-cipher
-      confidence: high
-    patterns:
-      - pattern: Cipher.getInstance($ALG)
-      - metavariable-regex:
-          metavariable: $ALG
-          regex: (?i).*DESede.*
+          regex: (?i)^Hmac(MD5|SHA-?1)$
 
   - id: java-aes-128
     languages: [java]
@@ -122,10 +116,10 @@ rules:
       confidence: high
     pattern: KeyGenerator.getInstance("AES").init(128)
 
-  - id: java-auth0-rsa
-    languages: [java]
+  - id: jvm-auth0-rsa
+    languages: [java, kotlin]
     severity: ERROR
-    message: Auth0 JWT RSA256 is an RSA signature and is quantum-vulnerable under NIST IR 8547.
+    message: Auth0 java-jwt RSA is an RSA signature and is quantum-vulnerable under NIST IR 8547.
     metadata:
       algorithm: RSA
       primitive: signature
@@ -135,15 +129,22 @@ rules:
       - pattern: Algorithm.RSA256(...)
       - pattern: Algorithm.RSA384(...)
       - pattern: Algorithm.RSA512(...)
-      - pattern: Algorithm.RSA256PSS(...)
-      - pattern: Algorithm.RSA384PSS(...)
-      - pattern: Algorithm.RSA512PSS(...)
-      - pattern: new RSAAlgorithm(...)
 
-  - id: java-auth0-ecdsa
+  - id: java-auth0-rsa-constructor
     languages: [java]
     severity: ERROR
-    message: Auth0 JWT ECDSA256 is an ECDSA signature and is quantum-vulnerable under NIST IR 8547.
+    message: Auth0 java-jwt RSAAlgorithm is an RSA signature and is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    pattern: new RSAAlgorithm(...)
+
+  - id: jvm-auth0-ecdsa
+    languages: [java, kotlin]
+    severity: ERROR
+    message: Auth0 java-jwt ECDSA is an ECDSA signature and is quantum-vulnerable under NIST IR 8547.
     metadata:
       algorithm: ECDSA
       primitive: signature
@@ -153,4 +154,31 @@ rules:
       - pattern: Algorithm.ECDSA256(...)
       - pattern: Algorithm.ECDSA384(...)
       - pattern: Algorithm.ECDSA512(...)
-      - pattern: new ECDSAAlgorithm(...)
+
+  - id: java-auth0-ecdsa-constructor
+    languages: [java]
+    severity: ERROR
+    message: Auth0 java-jwt ECDSAAlgorithm is an ECDSA signature and is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: ECDSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    pattern: new ECDSAAlgorithm(...)
+
+  - id: jvm-jwt-algorithm
+    languages: [java, kotlin]
+    severity: ERROR
+    message: This JWT algorithm constant is a quantum-vulnerable signature under NIST IR 8547. alg=<$ALG>
+    metadata:
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    patterns:
+      - pattern-either:
+          - pattern: SignatureAlgorithm.$ALG
+          - pattern: Jwts.SIG.$ALG
+          - pattern: JWSAlgorithm.$ALG
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: ^((RS|PS|ES)(256|384|512)|ES256K|EdDSA|Ed25519)$

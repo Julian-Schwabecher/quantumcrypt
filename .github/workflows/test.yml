@@ -2,19 +2,51 @@ name: tests
 
 on:
   push:
+    branches: [main]
+    tags: ["v*"]
   pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
-          python-version: "3.11"
+          python-version: ${{ matrix.python-version }}
       - name: Install
         run: python -m pip install -e ".[scan,dev]"
       - name: Unit tests and labeled corpus
         run: pytest
       - name: Benchmark summary
-        run: python benchmark/harness.py
+        run: python benchmark/harness.py --output "$RUNNER_TEMP/summary.json"
+
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Build the wheel and the source archive
+        run: |
+          python -m pip install build
+          python -m build
+      - name: Scan with the installed wheel, not the checkout
+        run: |
+          python -m venv "$RUNNER_TEMP/wheel-venv"
+          "$RUNNER_TEMP/wheel-venv/bin/pip" install "$(ls dist/*.whl)[scan]"
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/wheel-venv/bin/pqcscan" --version
+          "$RUNNER_TEMP/wheel-venv/bin/pqcscan" scan "$GITHUB_WORKSPACE/benchmark/corpus" --output-dir "$RUNNER_TEMP/wheel-out"

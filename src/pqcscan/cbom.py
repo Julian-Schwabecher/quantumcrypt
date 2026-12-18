@@ -14,6 +14,30 @@ from pqcscan.model import PRIMITIVES, Asset, ScanResult
 
 _NAMESPACE = uuid.NAMESPACE_URL
 
+# NIST security strength category, written only where the name settles it.
+# Zero means no category is met, which is every quantum-vulnerable public-key use.
+_SECURITY_LEVEL = {
+    "ML-KEM-512": 1,
+    "ML-KEM-768": 3,
+    "ML-KEM-1024": 5,
+    "ML-DSA-44": 2,
+    "ML-DSA-65": 3,
+    "ML-DSA-87": 5,
+    "AES-128": 1,
+    "AES-192": 3,
+    "AES-256": 5,
+    "X25519MLKEM768": 3,
+    "SecP256r1MLKEM768": 3,
+    "SecP384r1MLKEM1024": 5,
+    "curveSM2MLKEM768": 3,
+}
+
+
+def security_level(asset: Asset) -> int | None:
+    if asset.classification == "quantum-vulnerable":
+        return 0
+    return _SECURITY_LEVEL.get(asset.canonical)
+
 
 def bom_serial(assets: list[Asset]) -> str:
     joined = "\n".join(sorted(asset.bom_ref for asset in assets))
@@ -70,10 +94,18 @@ def _component(asset: Asset) -> dict:
             algorithm["curve"] = asset.curve
         if asset.mode in {"cbc", "ecb", "ccm", "gcm", "cfb", "ofb", "ctr"}:
             algorithm["mode"] = asset.mode
+        level = security_level(asset)
+        if level is not None:
+            algorithm["nistQuantumSecurityLevel"] = level
         if algorithm:
             crypto["algorithmProperties"] = algorithm
         if asset.oid:
             crypto["oid"] = asset.oid
+        if asset.asset_type == "related-crypto-material":
+            material: dict = {"type": asset.material or "key"}
+            if asset.key_size:
+                material["size"] = asset.key_size
+            crypto["relatedCryptoMaterialProperties"] = material
         if asset.asset_type == "certificate":
             certificate: dict = {}
             if asset.subject:
@@ -98,6 +130,8 @@ def _component(asset: Asset) -> dict:
     ]
     if asset.acknowledged:
         properties.append({"name": "pqcscan:baseline", "value": asset.acknowledge_reason})
+    if asset.detail:
+        properties.append({"name": "pqcscan:detail", "value": asset.detail})
     if asset.classical_note:
         properties.append({"name": "pqcscan:classical-note", "value": asset.classical_note})
     if asset.suppression_reason:

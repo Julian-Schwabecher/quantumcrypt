@@ -1,0 +1,141 @@
+rules:
+  - id: rust-rsa-key
+    languages: [rust]
+    severity: ERROR
+    message: RSA is quantum-vulnerable under NIST IR 8547. bits=<$BITS>
+    metadata:
+      algorithm: RSA
+      primitive: pke
+      confidence: high
+    pattern-either:
+      - pattern: RsaPrivateKey::new($RNG, $BITS)
+      - pattern: Rsa::generate($BITS)
+      - pattern: RsaKeyPair::from_pkcs8(...)
+      - pattern: RsaKeyPair::from_der(...)
+
+  - id: rust-ecdsa-key
+    languages: [rust]
+    severity: ERROR
+    message: ECDSA is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: ECDSA
+      primitive: signature
+      confidence: high
+    pattern-either:
+      - pattern: EcdsaKeyPair::generate_pkcs8(...)
+      - pattern: EcdsaKeyPair::from_pkcs8(...)
+
+  - id: rust-ec-key
+    languages: [rust]
+    severity: ERROR
+    message: Elliptic-curve keys are quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: EC
+      primitive: key-agree
+      confidence: high
+    pattern-either:
+      - pattern: EcKey::generate(...)
+      - pattern: openssl::ec::EcKey::generate(...)
+
+  - id: rust-ed25519-key
+    languages: [rust]
+    severity: ERROR
+    message: Ed25519 is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: Ed25519
+      primitive: signature
+      confidence: high
+    pattern-either:
+      - pattern: Ed25519KeyPair::generate_pkcs8(...)
+      - pattern: Ed25519KeyPair::from_pkcs8(...)
+      - pattern: ed25519_dalek::SigningKey::generate(...)
+
+  - id: rust-x25519
+    languages: [rust]
+    severity: ERROR
+    message: X25519 key agreement is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: X25519
+      primitive: key-agree
+      confidence: high
+    pattern-either:
+      - pattern: x25519_dalek::EphemeralSecret::random_from_rng(...)
+      - pattern: x25519_dalek::StaticSecret::random_from_rng(...)
+      - pattern: 'EphemeralPrivateKey::generate(&agreement::X25519, ...)'
+      - pattern: 'agreement::EphemeralPrivateKey::generate(&agreement::X25519, ...)'
+
+  - id: rust-ecdh-ring
+    languages: [rust]
+    severity: ERROR
+    message: ECDH key agreement is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: ECDH
+      primitive: key-agree
+      confidence: high
+    pattern-either:
+      - pattern: 'agreement::EphemeralPrivateKey::generate(&agreement::ECDH_P256, ...)'
+      - pattern: 'agreement::EphemeralPrivateKey::generate(&agreement::ECDH_P384, ...)'
+
+  - id: rust-jwt-algorithm
+    languages: [rust]
+    severity: ERROR
+    message: This JWT algorithm is a quantum-vulnerable signature under NIST IR 8547. alg=<$ALG>
+    metadata:
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    patterns:
+      - pattern: Algorithm::$ALG
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: ^((RS|PS|ES)(256|384|512)|EdDSA)$
+
+  - id: rust-md5
+    languages: [rust]
+    severity: WARNING
+    message: MD5 is a classical weakness.
+    metadata:
+      algorithm: MD5
+      primitive: hash
+      confidence: high
+    pattern-either:
+      - pattern: Md5::new()
+      - pattern: md5::compute(...)
+
+  - id: rust-sha1
+    languages: [rust]
+    severity: WARNING
+    message: SHA-1 is a classical weakness.
+    metadata:
+      algorithm: SHA-1
+      primitive: hash
+      confidence: high
+    pattern-either:
+      - pattern: Sha1::new()
+      - pattern: Sha1::digest(...)
+
+  - id: rust-mlkem
+    languages: [rust]
+    severity: INFO
+    message: ML-KEM (FIPS 203) is PQC-ready. alg=<$KEM>
+    metadata:
+      primitive: kem
+      confidence: high
+    patterns:
+      - pattern: $KEM::generate(...)
+      - metavariable-regex:
+          metavariable: $KEM
+          regex: ^MlKem(512|768|1024)$
+
+  - id: rust-mldsa
+    languages: [rust]
+    severity: INFO
+    message: ML-DSA (FIPS 204) is PQC-ready. alg=<$DSA>
+    metadata:
+      primitive: signature
+      confidence: high
+    patterns:
+      - pattern: $DSA::key_gen(...)
+      - metavariable-regex:
+          metavariable: $DSA
+          regex: ^MlDsa(44|65|87)$

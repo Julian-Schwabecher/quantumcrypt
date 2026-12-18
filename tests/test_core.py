@@ -349,6 +349,303 @@ def test_extensions_are_not_implemented():
             raise AssertionError(extension.name)
 
 
+def test_fixture_list_names_unspecified_test_files_and_html_shows_classical_defects(tmp_path: Path):
+    from pqcscan.report import _fixture_lines, _tally, html_report, markdown_report
+
+    findings = [
+        _finding("RSA", "src/pay/token.py", 4, "semgrep"),
+        _finding("RSA", "tests/keys/rsa.pem", 1, "cdxgen"),
+        _finding("Test Certificate", "tests/keys/testkey_rsa.cer", 1, "cdxgen"),
+        _finding("AES-256", "src/pay/store.py", 2, "semgrep"),
+        _finding("SHA-1", "src/pay/legacy.py", 3, "semgrep"),
+        _finding("ML-KEM-768", "src/pay/kem.py", 5, "semgrep", hint="kem"),
+    ]
+    assets, _ = assemble(findings, tmp_path)
+    result = ScanResult(root_name="demo", assets=assets, statuses=[])
+    lines = _fixture_lines(result)
+    assert any("tests/keys/rsa.pem" in line for line in lines)
+    assert any("Test Certificate" in line for line in lines)
+    assert all("src/pay" not in line for line in lines)
+    counts = _tally(result)
+    # Acceptable and PQC-ready assets stay in the omitted count. They are not fixture rows.
+    assert counts["omitted"] == len(lines) + 2
+    assert counts["weakened"] == 1
+    page = html_report(result)
+    assert "classical defects off the ticket list" in page
+    assert f"<b>{counts['weakened']}</b>" in page
+    assert "Test Certificate" in markdown_report(result)
+
+
+def test_baselined_work_row_shows_the_reason(tmp_path: Path):
+    from pqcscan.report import html_report, markdown_report
+
+    assets, _ = assemble([_finding("RSA", "src/pay/token.py", 4, "semgrep")], tmp_path)
+    assets[0].acknowledged = True
+    assets[0].acknowledge_reason = "owned by payments"
+    result = ScanResult(root_name="demo", assets=assets, statuses=[], baseline_present=True)
+    for text in (markdown_report(result), html_report(result)):
+        work = text.split("Where the work sits", 1)[1]
+        assert "Already in the baseline (owned by payments)." in work
+
+
+def test_sarif_tool_link_points_at_this_project(tmp_path: Path):
+    from pqcscan.report import sarif_report
+
+    assets, _ = assemble([_finding("RSA", "src/pay/token.py", 4, "semgrep")], tmp_path)
+    document = json.loads(sarif_report(ScanResult(root_name="demo", assets=assets, statuses=[])))
+    assert document["runs"][0]["tool"]["driver"]["informationUri"] == (
+        "https://github.com/Julian-Schwabecher/quantumcrypt"
+    )
+
+
+def test_baseline_write_skips_test_trees(tmp_path: Path, monkeypatch):
+    from pqcscan.model import DetectorStatus
+    from pqcscan.scan import write_baseline
+
+    live, _ = assemble([_finding("RSA", "src/pay/token.py", 4, "semgrep")], tmp_path)
+    parked, _ = assemble([_finding("RSA", "tests/keys/rsa.pem", 1, "cdxgen")], tmp_path)
+    result = ScanResult(
+        root_name="demo",
+        assets=live + parked,
+        statuses=[DetectorStatus("semgrep", "ok", "local", 2)],
+    )
+    monkeypatch.setattr("pqcscan.scan.run_scan", lambda *_args, **_kwargs: result)
+    output = tmp_path / "base.json"
+    code, message = write_baseline(str(tmp_path), "owned by payments", output)
+    assert code == 0
+    assert message.startswith("Wrote 1 ")
+    payload = json.loads(output.read_text(encoding="utf-8"))
+    assert [entry["location"] for entry in payload["suppressions"]] == ["src/pay/token.py"]
+
+
+def test_git_url_clone_uses_the_repository_name(monkeypatch):
+    import subprocess
+
+    from pqcscan.scan import _clone_dirname, resolve_target
+
+    assert _clone_dirname("git@github.com:acme/widget.git") == "widget"
+    assert _clone_dirname("https://github.com/acme/widget.git") == "widget"
+    assert _clone_dirname("ssh://git@github.com/acme/widget.git") == "widget"
+    assert _clone_dirname("https://github.com/acme/widget.git/") == "widget"
+    assert _clone_dirname("git@github.com:acme/odd name.git") == "odd-name"
+
+    def fake_run(cmd, **_kwargs):
+        Path(cmd[-1]).mkdir(parents=True)
+        return subprocess.CompletedProcess(cmd, 0, "", "")
+
+    monkeypatch.setattr("pqcscan.scan.subprocess.run", fake_run)
+    root, cleanup = resolve_target("git@github.com:acme/widget.git")
+    try:
+        assert root.name == "widget"
+        assert root.parent.name.startswith("pqcscan-clone-")
+    finally:
+        if cleanup is not None:
+            cleanup.cleanup()
+
+
+def test_scan_prints_the_output_dir_when_semgrep_is_down(tmp_path: Path, monkeypatch, capsys):
+    from pqcscan.cli import main
+    from pqcscan.model import DetectorStatus
+
+    result = ScanResult(
+        root_name="demo",
+        assets=[],
+        statuses=[DetectorStatus("semgrep", "missing", "semgrep is not installed", 0)],
+        suggestions="draft\n",
+        exit_code=2,
+    )
+    monkeypatch.setattr("pqcscan.cli.run_scan", lambda *_args, **_kwargs: result)
+    out = tmp_path / "out"
+    code = main(["scan", str(tmp_path), "--output-dir", str(out)])
+    captured = capsys.readouterr()
+    assert code == 2
+    assert f"Wrote {out.resolve()}" in captured.out
+    assert f"{out.as_posix()}/suggestions.md" in captured.out
+
+
+def test_tls_prints_the_output_dir_only_after_it_writes(tmp_path: Path, monkeypatch, capsys):
+    from pqcscan.cli import main
+    from pqcscan.model import DetectorStatus
+
+    missing = ScanResult(
+        root_name="tls",
+        assets=[],
+        statuses=[DetectorStatus("sslyze", "missing", "not installed", 0)],
+        exit_code=2,
+    )
+    monkeypatch.setattr("pqcscan.cli.run_tls", lambda *_args, **_kwargs: missing)
+    assert main(["tls", "example.com", "--output-dir", str(tmp_path / "out")]) == 2
+    assert "Wrote " not in capsys.readouterr().out
+
+    written = ScanResult(
+        root_name="tls",
+        assets=[],
+        statuses=[DetectorStatus("sslyze", "ok", "groups", 0)],
+        exit_code=0,
+    )
+    monkeypatch.setattr("pqcscan.cli.run_tls", lambda *_args, **_kwargs: written)
+    out = tmp_path / "tls-out"
+    assert main(["tls", "example.com", "--output-dir", str(out)]) == 0
+    assert f"Wrote {out.resolve()}" in capsys.readouterr().out
+
+
+def test_baseline_matches_the_id_only(tmp_path: Path):
+    rsa = _finding("RSA", "auth.py", 2, "semgrep")
+    signature = RawFinding(
+        algorithm="RS256",
+        location=Location(kind="file", path="auth.py", line=9),
+        source_tool="semgrep",
+        primitive_hint="signature",
+        snippet="RS256",
+    )
+    nested = _finding("RSA", "src/auth.py", 3, "semgrep")
+    repay = _finding("RSA", "repay.py", 4, "semgrep")
+    original, _ = assemble([rsa], tmp_path)
+    entries = [
+        {
+            "id": original[0].bom_ref,
+            "reason": "owned by payments",
+            "algorithm": "RSA",
+            "location": "pay.py",
+        },
+        {
+            "id": "stale-id",
+            "reason": "same file",
+            "algorithm": "RSA",
+            "location": "auth.py",
+        },
+    ]
+    assets, _ = assemble([rsa, signature, nested, repay], tmp_path, entries)
+    acknowledged = [asset for asset in assets if asset.acknowledged]
+    assert [asset.occurrences[0].path for asset in acknowledged] == ["auth.py"]
+    assert acknowledged[0].primitive == "pke"
+    assert acknowledged[0].acknowledge_reason == "owned by payments"
+
+
+def test_finite_field_names_and_pkcs1_padding(tmp_path: Path):
+    from pqcscan.detectors.configscan import scan
+
+    for name in ("DH-2048", "DH-1024", "dh-3072", "modp2048", "DHE-2048"):
+        verdict = classify(name)
+        assert verdict.canonical == "DH", name
+        assert verdict.classification == "quantum-vulnerable", name
+    assert classify("dh-3072").parameter_set == "3072"
+    for name in ("PKCS#11", "PKCS#12", "PKCS#10"):
+        assert classify(name).classification == "unspecified", name
+    assert classify("PKCS1v15").canonical == "RSA"
+    conf = tmp_path / "openssl.cnf"
+    conf.write_text("Groups = DH-2048:ffdhe2048:modp2048:X25519\n", encoding="utf-8")
+    findings, _status = scan(tmp_path)
+    assert {item.algorithm for item in findings} == {"DH-2048", "ffdhe2048", "modp2048", "X25519"}
+
+
+def test_size_in_the_algorithm_name_is_visible_on_the_ticket(tmp_path: Path):
+    from pqcscan.report import terminal_report
+
+    findings = [
+        RawFinding(
+            algorithm="RSA-2048",
+            location=Location(kind="file", path="src/pay/token.py", line=4),
+            source_tool="semgrep",
+        ),
+        RawFinding(
+            algorithm="ffdhe2048",
+            location=Location(kind="file", path="src/edge.conf", line=2),
+            source_tool="config",
+            context="tls-ingress",
+        ),
+    ]
+    assets, _ = assemble(findings, tmp_path)
+    assert all(asset.key_size is None for asset in assets)
+    text = terminal_report(ScanResult(root_name="demo", assets=assets, statuses=[]))
+    assert "Parameter set RSA-2048" in text
+    assert "Parameter set DH-2048" in text
+    assert "Parameter set not visible" not in text
+
+
+def test_package_url_uses_the_last_segment():
+    document = {
+        "components": [
+            {"type": "library", "name": "crypto", "purl": "pkg:golang/crypto/rsa@v0.31.0"},
+            {"type": "library", "name": "ecdsa", "purl": "pkg:maven/org.example/ecdsa@1.0"},
+            {"type": "library", "name": "rsa", "purl": "pkg:pypi/rsa@4.9"},
+        ]
+    }
+    findings = findings_from_bom(document, "cdxgen")
+    assets, _ = assemble(findings, Path("."))
+    found = {(asset.canonical, asset.location_label) for asset in assets}
+    assert ("RSA", "pkg:golang/crypto/rsa") in found
+    assert ("ECDSA", "pkg:maven/org.example/ecdsa") in found
+    assert ("RSA", "pkg:pypi/rsa") in found
+
+
+def test_curve_names_keep_k1_brainpool_and_jose_sizes():
+    assert classify("secp256k1").curve == "secp256k1"
+    assert classify("brainpoolP256r1").curve == "brainpoolP256r1"
+    assert classify("P-256").curve == "secp256r1"
+    assert classify("ES256").curve == "secp256r1"
+    assert classify("ES384").curve == "secp384r1"
+    assert classify("ES512").curve == "secp521r1"
+    text_assets, _ = assemble(
+        [
+            RawFinding(
+                algorithm="ES256",
+                location=Location(kind="file", path="src/pay/token.py", line=4),
+                source_tool="semgrep",
+                primitive_hint="signature",
+            )
+        ],
+        Path("."),
+    )
+    from pqcscan.report import terminal_report
+
+    text = terminal_report(ScanResult(root_name="demo", assets=text_assets, statuses=[]))
+    assert "secp256r1" in text
+    assert "Parameter set not visible" not in text
+
+
+def test_tls_error_exits_2_and_new_findings_fail_without_a_baseline(tmp_path: Path, monkeypatch):
+    from pqcscan.model import DetectorStatus
+    from pqcscan.scan import run_tls
+
+    monkeypatch.setattr(
+        "pqcscan.scan.scan_tls",
+        lambda _targets: ([], DetectorStatus("sslyze", "error", "edge.example:443 unreachable")),
+    )
+    failed = run_tls(["edge.example"], tmp_path / "err")
+    assert failed.exit_code == 2
+
+    finding = RawFinding(
+        algorithm="X25519",
+        location=Location(kind="host", host="edge.example:443", symbol="group"),
+        source_tool="sslyze",
+        context="tls-ingress",
+    )
+    monkeypatch.setattr(
+        "pqcscan.scan.scan_tls",
+        lambda _targets: ([finding], DetectorStatus("sslyze", "ok", "groups", 1)),
+    )
+    present = run_tls(["edge.example"], tmp_path / "new", fail_on="new-quantum-vulnerable")
+    assert present.baseline_present is False
+    assert present.exit_code == 1
+
+    monkeypatch.setattr(
+        "pqcscan.scan.scan_tls",
+        lambda _targets: ([], DetectorStatus("sslyze", "ok", "groups", 0)),
+    )
+    clear = run_tls(["edge.example"], tmp_path / "clear", fail_on="new-quantum-vulnerable")
+    assert clear.exit_code == 0
+
+
+def test_kyber_group_line_is_left_alone(tmp_path: Path):
+    conf = tmp_path / "openssl.cnf"
+    conf.write_text("Groups = X25519Kyber768:X25519\n", encoding="utf-8")
+    assert build_suggestions(tmp_path, []) == ""
+    nginx = tmp_path / "nginx.conf"
+    nginx.write_text("ssl_ecdh_curve X25519Kyber768;\n", encoding="utf-8")
+    assert "X25519MLKEM768" not in build_suggestions(tmp_path, [])
+
+
 def _finding(algorithm: str, path: str, line: int, source: str, hint: str = "") -> RawFinding:
     return RawFinding(
         algorithm=algorithm,

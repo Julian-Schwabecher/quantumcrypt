@@ -9,7 +9,7 @@ from pathlib import Path
 from pqcscan.classify import classify
 from pqcscan.model import CONFIDENCE_RANK, Asset, Location, Occurrence, RawFinding
 from pqcscan.rank import apply_rank, component_of, effort_for, infer_context
-from pqcscan.suppress import acknowledgement, inline_decision
+from pqcscan.suppress import Baseline, inline_decision
 
 _NAMESPACE = uuid.NAMESPACE_URL
 
@@ -73,8 +73,12 @@ def stable_id(canonical: str, primitive: str, key: str) -> str:
 def assemble(
     findings: list[RawFinding],
     root: Path,
-    baseline_entries: list[dict[str, str]] | None = None,
+    baseline: Baseline | list[dict] | None = None,
+    ran: set[str] | None = None,
 ) -> tuple[list[Asset], list[str]]:
+    """Classify, merge, and rank. `baseline` may be a loaded file or a bare list of entries."""
+    if isinstance(baseline, list):
+        baseline = Baseline(present=True, entries=[{"occurrences": None, **entry} for entry in baseline])
     warnings: list[str] = []
     cache: dict[Path, list[str]] = {}
     grouped: dict[tuple[str, bool], list[_Described]] = defaultdict(list)
@@ -118,16 +122,60 @@ def assemble(
             warnings.append(f"{where} suppressed: {asset.suppression_reason}")
         keeper.suppressed_notes.sort()
 
-    entries = baseline_entries or []
+    if baseline is not None:
+        apply_baseline(assets, baseline, ran)
     for asset in assets:
-        reason = acknowledgement(entries, asset.bom_ref, asset.canonical, asset.location_label)
-        if reason and not asset.suppressed:
-            asset.acknowledged = True
-            asset.acknowledge_reason = reason
         apply_rank(asset)
 
     assets.sort(key=lambda asset: (-asset.risk_score, asset.canonical, asset.location_label, asset.primitive, asset.bom_ref))
     return assets, _unique(warnings)
+
+
+def apply_baseline(assets: list[Asset], baseline: Baseline, ran: set[str] | None = None) -> list[str]:
+    """Mark the findings the baseline already names. Returns the entries that match nothing.
+
+    A match is by id. When the entry carries a count, a finding seen in more
+    places than that count is not acknowledged: something was added to a file
+    the baseline already lists. A finding that only a detector absent at
+    baseline time can see is set apart, because nothing says it is new.
+    """
+    recorded = baseline.detectors
+    fresh = (ran - recorded) if ran is not None and recorded is not None else set()
+    matched: set[str] = set()
+    for asset in assets:
+        entry = baseline.entry(asset.bom_ref)
+        if entry is None:
+            if (
+                baseline.present
+                and fresh
+                and not asset.suppressed
+                and asset.classification == "quantum-vulnerable"
+                and set(asset.sources) <= fresh
+            ):
+                asset.outside_baseline = True
+                asset.baseline_note = (
+                    f"Seen only by {', '.join(sorted(asset.sources))}, which did not run when the baseline was written."
+                )
+            continue
+        matched.add(entry["id"])
+        if asset.suppressed:
+            continue
+        limit = entry.get("occurrences")
+        now = asset.lines(recorded) if recorded else asset.lines()
+        if limit is not None and now > limit:
+            asset.baseline_note = (
+                f"The baseline names {limit} place(s) for this finding in this file. This scan sees {now}."
+            )
+            continue
+        asset.acknowledged = True
+        asset.acknowledge_reason = entry["reason"]
+    stale = []
+    for entry in baseline.entries:
+        if entry["id"] in matched:
+            continue
+        name = " ".join(part for part in (entry.get("algorithm", ""), entry.get("primitive", "")) if part)
+        stale.append(f"{name or 'entry'} at {entry.get('location') or entry['id']}")
+    return sorted(stale)
 
 
 class _Described:
@@ -145,7 +193,9 @@ class _Described:
 def _merge(items: list[_Described], root: Path, suppressed: bool) -> Asset:
     items = sorted(items, key=lambda item: (item.location.path, item.location.line or 0, item.finding.source_tool, item.finding.algorithm))
     first = items[0]
-    verdict = first.verdict
+    # One asset can hold several sizes or curves. The row shows the weakest, so the
+    # Canadian size step is never hidden behind a stronger neighbour in the same file.
+    verdict = min(items, key=_weakness).verdict
     location = first.location
     confidence = max(items, key=lambda item: CONFIDENCE_RANK.get(item.finding.confidence, 0)).finding.confidence
     sources = sorted({item.finding.source_tool for item in items})
@@ -170,16 +220,18 @@ def _merge(items: list[_Described], root: Path, suppressed: bool) -> Asset:
             continue
         seen.add(marker)
         unique_occ.append(occurrence)
-    key_size = next((item.finding.key_size for item in items if item.finding.key_size), None)
+    sizes = [item.finding.key_size for item in items if item.finding.key_size]
+    key_size = min(sizes) if sizes else None
     if verdict.rule_id in {"aes-128", "aes-256"} and verdict.parameter_set.isdigit():
         key_size = int(verdict.parameter_set)
-    curve = next((item.verdict.curve for item in items if item.verdict.curve), "")
+    curve = verdict.curve or next((item.verdict.curve for item in items if item.verdict.curve), "")
     mode = next((item.verdict.mode for item in items if item.verdict.mode), "")
     context = ""
     for item in items:
         candidate = infer_context(item.location, item.finding.snippet, item.finding.context)
         if _CONTEXT_RANK.get(candidate, 0) > _CONTEXT_RANK.get(context, 0):
             context = candidate
+    material = next((item.finding.material for item in items if item.finding.material), "")
     subject = next((item.finding.subject for item in items if item.finding.subject), "")
     not_after = next((item.finding.not_valid_after for item in items if item.finding.not_valid_after), "")
     not_before = next((item.finding.not_valid_before for item in items if item.finding.not_valid_before), "")
@@ -188,6 +240,8 @@ def _merge(items: list[_Described], root: Path, suppressed: bool) -> Asset:
         asset_type = "protocol"
     if any(item.finding.asset_type == "certificate" for item in items):
         asset_type = "certificate"
+    if asset_type not in {"algorithm", "certificate", "protocol", "related-crypto-material"}:
+        asset_type = "algorithm"
     label = location_label(location)
     identity = location_key(location)
     effort = effort_for(verdict.effort, location, verdict.classification)
@@ -231,11 +285,45 @@ def _merge(items: list[_Described], root: Path, suppressed: bool) -> Asset:
         not_valid_after=not_after,
         not_valid_before=not_before,
         classical_note=verdict.classical_note,
+        detail=_detail(location, asset_type, material),
+        material=material,
+        hybrid_offered=all(item.finding.detail == "hybrid-offered" for item in items),
     )
     return asset
 
 
-_CONTEXT_RANK = {"": 0, "data-at-rest": 1, "auth-signing": 2, "long-lived": 3, "tls-ingress": 4}
+_SHORT_CURVE = ("160", "192", "224", "sect")
+
+
+def _weakness(item: _Described) -> tuple[int, int]:
+    """Sort key: a visible small size or a curve ITSP.40.111 drops first comes first."""
+    verdict = item.verdict
+    if verdict.curve:
+        folded = verdict.curve.lower()
+        return (0, 0) if any(mark in folded for mark in _SHORT_CURVE) else (1, 0)
+    size = item.finding.key_size
+    if size is None and verdict.parameter_set.isdigit():
+        size = int(verdict.parameter_set)
+    if size is not None:
+        return (1, size)
+    return (2, 0)
+
+
+def _detail(location: Location, asset_type: str, material: str) -> str:
+    """What the finding is, when the place alone does not say: a listener has many facts."""
+    symbol = location.symbol
+    if symbol.startswith("certificate-"):
+        return symbol.replace("-", " ")
+    if symbol.startswith("group"):
+        return "group"
+    if material:
+        return material.replace("-", " ")
+    if asset_type == "certificate":
+        return "certificate"
+    return ""
+
+
+_CONTEXT_RANK = {"": 0, "ssh": 1, "data-at-rest": 2, "auth-signing": 3, "long-lived": 4, "tls-ingress": 5}
 
 
 def _occurrence_path(location: Location) -> str:

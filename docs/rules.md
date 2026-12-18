@@ -9,7 +9,7 @@ Two clocks sit behind the labels:
 
 PQC-ready means the construction is ML-KEM (FIPS 203), ML-DSA (FIPS 204), SLH-DSA (FIPS 205), or a hybrid whose post-quantum half is one of those. IR 8547 treats a composite as approved when at least one input is an approved scheme. Kyber, Dilithium, and SPHINCS+ are recorded under the FIPS names.
 
-Classical defects stay in a separate class. They show up in the report and in SARIF as warnings. They do not fail the pull-request gate.
+Classical defects stay in a separate class. They show up in the report and in SARIF as warnings. They do not fail the pull-request gate. SHA-224 is in that class: IR 8547 lists it at 112-bit collision strength and points that set at SP 800-131A.
 
 | Rule | Records as | Class | Primitive | Effort | What matches |
 | --- | --- | --- | --- | --- | --- |
@@ -20,14 +20,15 @@ Classical defects stay in a separate class. They show up in the report and in SA
 | x25519 | X25519 | quantum-vulnerable | key-agree | L | X25519 and X448, when not part of a hybrid |
 | eddsa | EdDSA | quantum-vulnerable | signature | M | Ed25519, Ed448, EdDSA |
 | ecdsa | ECDSA | quantum-vulnerable | signature | M | ECDSA, JWT ES256, ES384, ES512 |
-| ecdh | ECDH | quantum-vulnerable | key-agree | L | ECDH, ECMQV, secp*, P-256, P-384, P-521, prime256v1, and a bare EC key-agreement name |
+| ecdh | ECDH | quantum-vulnerable | key-agree | L | ECDH, ECMQV, ECIES, secp*, P-224, P-256, P-384, P-521, prime256v1, brainpool, binary curves, and a bare EC key-agreement name |
 | rsa | RSA | quantum-vulnerable | pke or signature | M | RSA, RSA-PSS, JWT RS* and PS*. Size does not change the class |
 | dh | DH | quantum-vulnerable | key-agree | L | Finite-field Diffie-Hellman and DHE |
 | dsa | DSA | quantum-vulnerable | signature | M | DSA. Checked after ECDSA and ML-DSA |
 | triple-des | 3DES | weakened | block-cipher | S | DES, 3DES, DESede |
 | rc4 | RC4 | weakened | stream-cipher | S | RC4 and RC2 |
-| md5 | MD5 | weakened | hash | S | MD5 |
+| md5 | MD5 | weakened | hash | S | MD5, MD4, and MD2 |
 | sha-1 | SHA-1 | weakened | hash or mac | S | SHA-1, including HMAC-SHA-1 |
+| sha-224 | SHA-224 | weakened | hash | S | SHA-224, SHA-512/224, and SHA3-224 |
 | aes-128 | AES-128 | acceptable | block-cipher or ae | S | AES-128, including AES-128-GCM |
 | aes-256 | AES-256 | acceptable | block-cipher or ae | S | AES-192 and AES-256 |
 | aes-unspecified | AES | unspecified | block-cipher | S | AES whose size was not visible |
@@ -44,7 +45,8 @@ Classical defects stay in a separate class. They show up in the report and in SA
 - ml-dsa. FIPS 204. OIDs for ML-DSA-44, ML-DSA-65, and ML-DSA-87: `2.16.840.1.101.3.4.3.17`, `2.16.840.1.101.3.4.3.18`, `2.16.840.1.101.3.4.3.19`.
 - slh-dsa. FIPS 205. The scanner does not guess a parameter-set OID when the name does not carry one.
 - x25519, eddsa, ecdsa, ecdh, rsa, dh, dsa. NIST IR 8547 Tables 2 and 4. Deprecated after 2030, disallowed after 2035, at every approved strength. Ed25519 is EdDSA (FIPS 186-5 / RFC 8032). X25519 is elliptic-curve Diffie-Hellman. A 3072-bit RSA key and a P-384 certificate are still quantum-vulnerable.
-- triple-des, rc4, md5, sha-1. NIST SP 800-131A classical disallowances. They are not IR 8547 public-key findings.
+- triple-des, rc4, md5, sha-1. NIST SP 800-131A classical disallowances. They are not IR 8547 public-key findings. MD5 also covers MD4 and MD2.
+- sha-224. NIST IR 8547 lists SHA-224 and SHA-512/224 at 112-bit collision strength and points the 112-bit set at SP 800-131A. SHA3-224 is recorded here too. Classical defect, not an IR 8547 public-key finding.
 - aes-128. IR 8547 Table 1 keeps AES-128 in Category 1. It is omitted noise, on the same shelf as AES-256, and it does not fail the pull request.
 - aes-256, sha-2, hmac-sha2, chacha20. Symmetric constructions IR 8547 does not deprecate. HMAC-SHA-256 stays a MAC even if an upstream tool calls it a signature.
 - aes-unspecified. The size was not on the finding. It is inventoried and it does not fail CI.

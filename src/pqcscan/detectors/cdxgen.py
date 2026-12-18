@@ -12,22 +12,22 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from pqcscan.detectors import run_command
+from pqcscan.detectors import detector_timeout, run_command
 from pqcscan.detectors.cyclonedx import findings_from_bom
 from pqcscan.model import DetectorStatus, RawFinding
 
 
-def scan(root: Path, timeout: int = 180) -> tuple[list[RawFinding], DetectorStatus]:
-    executable = shutil.which("cdxgen") or shutil.which("cbom")
-    if not executable or Path(executable).name == "cbom":
-        # `cbom` forces spec 1.7 plus evidence and formulation. Require `cdxgen`.
-        executable = shutil.which("cdxgen")
+def scan(root: Path, timeout: int | None = None) -> tuple[list[RawFinding], DetectorStatus]:
+    # The `cbom` alias is deliberately not accepted: it turns on evidence and formulation.
+    executable = shutil.which("cdxgen")
     if not executable:
         return [], DetectorStatus(
             "cdxgen",
             "skipped",
-            "cdxgen is not on PATH. Install @cdxgen/cdxgen 13.9.0. Source scanning continues with semgrep.",
+            "Optional and not on PATH. npm install -g @cdxgen/cdxgen@13.9.0 adds library names and Java keystores.",
         )
+    if timeout is None:
+        timeout = detector_timeout()
     with tempfile.TemporaryDirectory(prefix="pqcscan-cdxgen-") as temporary:
         output = Path(temporary) / "cdxgen.json"
         command = [

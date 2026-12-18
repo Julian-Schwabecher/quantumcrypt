@@ -2,62 +2,120 @@ rules:
   - id: csharp-rsa-create
     languages: [csharp]
     severity: ERROR
-    message: RSA.Create is quantum-vulnerable under NIST IR 8547.
+    message: RSA is quantum-vulnerable under NIST IR 8547. bits=<$BITS>
     metadata:
       algorithm: RSA
       primitive: pke
       confidence: high
-    pattern: RSA.Create(...)
+    pattern-either:
+      - pattern: RSA.Create($BITS)
+      - pattern: new RSACryptoServiceProvider($BITS)
+      - pattern: new RSACng($BITS)
+      - patterns:
+          - pattern-either:
+              - pattern: RSA.Create(...)
+              - pattern: new RSACryptoServiceProvider(...)
+              - pattern: new RSACng(...)
+          - pattern-not: RSA.Create($BITS)
+          - pattern-not: new RSACryptoServiceProvider($BITS)
+          - pattern-not: new RSACng($BITS)
 
   - id: csharp-ecdsa-create
     languages: [csharp]
     severity: ERROR
-    message: ECDsa.Create is quantum-vulnerable under NIST IR 8547.
+    message: ECDsa is quantum-vulnerable under NIST IR 8547. curve=<$CURVE>
     metadata:
       algorithm: ECDSA
       primitive: signature
       confidence: high
-    pattern: ECDsa.Create(...)
+    pattern-either:
+      - pattern: ECDsa.Create(ECCurve.NamedCurves.$CURVE)
+      - patterns:
+          - pattern-either:
+              - pattern: ECDsa.Create(...)
+              - pattern: new ECDsaCng(...)
+          - pattern-not: ECDsa.Create(ECCurve.NamedCurves.$CURVE)
 
   - id: csharp-ecdh-create
     languages: [csharp]
     severity: ERROR
-    message: ECDiffieHellman.Create is quantum-vulnerable under NIST IR 8547.
+    message: ECDiffieHellman is quantum-vulnerable under NIST IR 8547. curve=<$CURVE>
     metadata:
       algorithm: ECDH
       primitive: key-agree
       confidence: high
-    pattern: ECDiffieHellman.Create(...)
+    pattern-either:
+      - pattern: ECDiffieHellman.Create(ECCurve.NamedCurves.$CURVE)
+      - patterns:
+          - pattern-either:
+              - pattern: ECDiffieHellman.Create(...)
+              - pattern: new ECDiffieHellmanCng(...)
+          - pattern-not: ECDiffieHellman.Create(ECCurve.NamedCurves.$CURVE)
+
+  - id: csharp-dsa-create
+    languages: [csharp]
+    severity: ERROR
+    message: DSA is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: DSA
+      primitive: signature
+      confidence: high
+    pattern-either:
+      - pattern: DSA.Create(...)
+      - pattern: new DSACryptoServiceProvider(...)
 
   - id: csharp-md5
     languages: [csharp]
     severity: WARNING
-    message: MD5.Create is a classical weakness.
+    message: MD5 is a classical weakness.
     metadata:
       algorithm: MD5
       primitive: hash
       confidence: high
-    pattern: MD5.Create(...)
+    pattern-either:
+      - pattern: MD5.Create(...)
+      - pattern: MD5.HashData(...)
+      - pattern: new MD5CryptoServiceProvider(...)
+      - pattern: HashAlgorithmName.MD5
 
   - id: csharp-sha1
     languages: [csharp]
     severity: WARNING
-    message: SHA1.Create is a classical weakness.
+    message: SHA-1 is a classical weakness.
     metadata:
       algorithm: SHA-1
       primitive: hash
       confidence: high
-    pattern: SHA1.Create(...)
+    pattern-either:
+      - pattern: SHA1.Create(...)
+      - pattern: SHA1.HashData(...)
+      - pattern: new SHA1Managed(...)
+      - pattern: new SHA1CryptoServiceProvider(...)
+      - pattern: HashAlgorithmName.SHA1
 
   - id: csharp-3des
     languages: [csharp]
     severity: WARNING
-    message: TripleDES.Create is a classical weakness.
+    message: Triple DES is a classical weakness.
     metadata:
       algorithm: 3DES
       primitive: block-cipher
       confidence: high
-    pattern: TripleDES.Create(...)
+    pattern-either:
+      - pattern: TripleDES.Create(...)
+      - pattern: new TripleDESCryptoServiceProvider(...)
+
+  - id: csharp-des
+    languages: [csharp]
+    severity: WARNING
+    message: DES is a classical weakness.
+    metadata:
+      algorithm: DES
+      primitive: block-cipher
+      confidence: high
+    pattern-either:
+      - pattern: DES.Create(...)
+      - pattern: new DESCryptoServiceProvider(...)
 
   - id: csharp-rsa-padding
     languages: [csharp]
@@ -71,8 +129,23 @@ rules:
     pattern-either:
       - pattern: RSASignaturePadding.Pkcs1
       - pattern: RSASignaturePadding.Pss
-      - pattern: $C.GetRSAPublicKey()
-      - pattern: $C.GetRSAPrivateKey()
+      - pattern: $CERT.GetRSAPublicKey()
+      - pattern: $CERT.GetRSAPrivateKey()
+
+  - id: csharp-rsa-encryption-padding
+    languages: [csharp]
+    severity: ERROR
+    message: RSA encryption padding means this operation is RSA encryption or key transport, quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA-OAEP
+      primitive: pke
+      confidence: high
+    pattern-either:
+      - pattern: RSAEncryptionPadding.OaepSHA1
+      - pattern: RSAEncryptionPadding.OaepSHA256
+      - pattern: RSAEncryptionPadding.OaepSHA384
+      - pattern: RSAEncryptionPadding.OaepSHA512
+      - pattern: RSAEncryptionPadding.Pkcs1
 
   - id: csharp-ecdsa-cert
     languages: [csharp]
@@ -84,8 +157,74 @@ rules:
       confidence: high
       context: auth-signing
     pattern-either:
-      - pattern: $C.GetECDsaPublicKey()
-      - pattern: $C.GetECDsaPrivateKey()
+      - pattern: $CERT.GetECDsaPublicKey()
+      - pattern: $CERT.GetECDsaPrivateKey()
+
+  - id: csharp-jwt-signing
+    languages: [csharp]
+    severity: ERROR
+    message: This token signing algorithm is quantum-vulnerable under NIST IR 8547. alg=<$ALG>
+    metadata:
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    patterns:
+      - pattern: SecurityAlgorithms.$ALG
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: ^(RsaSha(256|384|512)(Signature)?|RsaSsaPssSha(256|384|512)(Signature)?|EcdsaSha(256|384|512)(Signature)?)$
+
+  - id: csharp-jwt-key-wrap
+    languages: [csharp]
+    severity: ERROR
+    message: This token key-wrap algorithm is RSA key transport, quantum-vulnerable under NIST IR 8547. alg=<$ALG>
+    metadata:
+      primitive: pke
+      confidence: high
+    patterns:
+      - pattern: SecurityAlgorithms.$ALG
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: ^(RsaOAEP|RsaPKCS1|RsaOaepKeyWrap)$
+
+  - id: csharp-tls10
+    languages: [csharp]
+    severity: WARNING
+    message: TLS 1.0 is a classical protocol defect.
+    metadata:
+      algorithm: TLS 1.0
+      asset_type: protocol
+      confidence: high
+      context: tls-ingress
+    pattern-either:
+      - pattern: SslProtocols.Tls
+      - pattern: SecurityProtocolType.Tls
+
+  - id: csharp-tls11
+    languages: [csharp]
+    severity: WARNING
+    message: TLS 1.1 is a classical protocol defect.
+    metadata:
+      algorithm: TLS 1.1
+      asset_type: protocol
+      confidence: high
+      context: tls-ingress
+    pattern-either:
+      - pattern: SslProtocols.Tls11
+      - pattern: SecurityProtocolType.Tls11
+
+  - id: csharp-ssl3
+    languages: [csharp]
+    severity: WARNING
+    message: SSL 3.0 is a classical protocol defect.
+    metadata:
+      algorithm: SSL 3.0
+      asset_type: protocol
+      confidence: high
+      context: tls-ingress
+    pattern-either:
+      - pattern: SslProtocols.Ssl3
+      - pattern: SecurityProtocolType.Ssl3
 
   - id: csharp-mldsa
     languages: [csharp]
@@ -98,4 +237,18 @@ rules:
     pattern-either:
       - pattern: MLDsa.ImportMLDsaPrivateSeed(...)
       - pattern: MLDsa.ImportMLDsaPublicKey(...)
+      - pattern: MLDsa.GenerateKey(...)
       - pattern: MLDsa.Create(...)
+
+  - id: csharp-mlkem
+    languages: [csharp]
+    severity: INFO
+    message: ML-KEM (FIPS 203) is PQC-ready.
+    metadata:
+      algorithm: ML-KEM
+      primitive: kem
+      confidence: high
+    pattern-either:
+      - pattern: MLKem.GenerateKey(...)
+      - pattern: MLKem.ImportPrivateSeed(...)
+      - pattern: MLKem.ImportEncapsulationKey(...)

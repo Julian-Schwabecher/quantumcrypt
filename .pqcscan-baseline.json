@@ -1,197 +1,947 @@
 {
+  "detectors": [
+    "config",
+    "keys",
+    "semgrep"
+  ],
+  "generated_by": "pqcscan 0.2.0",
   "suppressions": [
+    {
+      "algorithm": "X448",
+      "id": "urn:uuid:0032c4a0-0e20-5a54-9474-b7c48da003fb",
+      "location": "benchmark/corpus/planted-vulnerable/python/more_keys.py",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
     {
       "algorithm": "ECDH",
       "id": "urn:uuid:0134bcab-8649-5c6a-9b3a-1d410532c407",
       "location": "benchmark/corpus/planted-vulnerable/go/main.go",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:022178db-324f-5286-b413-44cfea51d24f",
+      "location": "benchmark/corpus/planted-vulnerable/certs/ec-public.pem",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:023669fe-e455-5817-8210-511b3800b66c",
+      "location": "benchmark/corpus/planted-vulnerable/kotlin/Tokens.kt",
+      "occurrences": 1,
+      "primitive": "signature",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "RSA",
       "id": "urn:uuid:03956aa0-6a42-5529-a251-2eb5c64ae12e",
       "location": "benchmark/corpus/planted-vulnerable/python/bad_ignore.py",
+      "occurrences": 1,
+      "primitive": "pke",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "RSA",
       "id": "urn:uuid:05513d66-d166-591d-b35b-65a23d1de92f",
       "location": "benchmark/corpus/planted-vulnerable/python/vulnerable.py",
+      "occurrences": 1,
+      "primitive": "pke",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "EdDSA",
       "id": "urn:uuid:078658b0-bcc4-5f77-a953-8562d0c7b361",
       "location": "benchmark/corpus/planted-vulnerable/python/vulnerable.py",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:0a132b6a-93a4-59fb-84a1-7c624faacae3",
+      "location": "benchmark/corpus/planted-vulnerable/cs/JwtAndLegacy.cs",
+      "occurrences": 3,
+      "primitive": "signature",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "RSA",
       "id": "urn:uuid:0b77d18c-315f-530b-9907-10ba631d2320",
       "location": "benchmark/corpus/planted-vulnerable/java/CryptoDemo.java",
+      "occurrences": 1,
+      "primitive": "pke",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "EdDSA",
+      "id": "urn:uuid:0da34096-e812-5a55-b315-e78d26ce5d0d",
+      "location": "benchmark/corpus/planted-vulnerable/rust/crypto.rs",
+      "occurrences": 1,
+      "primitive": "signature",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "DH",
       "id": "urn:uuid:0eade2e5-56fa-5a29-a52b-acac3bb4b319",
       "location": "benchmark/corpus/planted-vulnerable/java/CryptoDemo.java",
+      "occurrences": 1,
+      "primitive": "key-agree",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
-      "algorithm": "RSA",
-      "id": "urn:uuid:12f12acc-94d7-5b96-9faf-e6a0ce59d63a",
-      "location": "rsa",
+      "algorithm": "ECDH",
+      "id": "urn:uuid:155bf1c5-cf3c-5ecf-b595-7f2eb565577c",
+      "location": "benchmark/corpus/planted-vulnerable/java/MoreJca.java",
+      "occurrences": 2,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "EdDSA",
+      "id": "urn:uuid:173387a1-2646-5af7-903d-200c4872c32e",
+      "location": "benchmark/corpus/planted-vulnerable/python/jwt_tokens.py",
+      "occurrences": 1,
+      "primitive": "signature",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "EdDSA",
       "id": "urn:uuid:18a33365-4134-5318-bce2-1f8917ef1b7f",
       "location": "benchmark/corpus/planted-vulnerable/go/main.go",
-      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
-    },
-    {
-      "algorithm": "ECDH",
-      "id": "urn:uuid:1b7978b6-608a-53de-a685-1da611261dd8",
-      "location": "ecPublicKey",
+      "occurrences": 1,
+      "primitive": "signature",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "RSA",
       "id": "urn:uuid:1ca8485b-2d60-5dad-b227-513a4519d75c",
       "location": "benchmark/corpus/planted-vulnerable/go/main.go",
+      "occurrences": 1,
+      "primitive": "pke",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "ECDH",
       "id": "urn:uuid:1d9f2ef5-8d7b-51b6-bc87-ae5e702ecbb1",
       "location": "benchmark/corpus/planted-vulnerable/nginx/nginx.conf",
+      "occurrences": 2,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DH",
+      "id": "urn:uuid:20d3b51b-c9de-5c57-b9f2-a728fa9b043c",
+      "location": "benchmark/corpus/planted-vulnerable/python/more_keys.py",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:22615c7e-9c0c-55b5-bbbc-07de0a70f51b",
+      "location": "benchmark/corpus/planted-vulnerable/ssh/id_rsa.pub",
+      "occurrences": 1,
+      "primitive": "pke",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:245c827e-d786-53b5-bf58-8f4fe8e173fa",
+      "location": "benchmark/corpus/planted-vulnerable/cs/JwtAndLegacy.cs",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:24d31a40-2290-5522-9327-59c0eba17ec9",
+      "location": "benchmark/corpus/planted-vulnerable/rust/crypto.rs",
+      "occurrences": 1,
+      "primitive": "pke",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:25046b3f-3fd2-5171-91a0-fda793f32b28",
+      "location": "benchmark/corpus/planted-vulnerable/ts/node_more.js",
+      "occurrences": 2,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:25bb60d8-f825-5c5f-81c6-ccdd8b7b43a2",
+      "location": "benchmark/corpus/planted-vulnerable/ts/webcrypto.ts",
+      "occurrences": 1,
+      "primitive": "pke",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "X25519",
+      "id": "urn:uuid:289d1fe2-8e2a-5f48-80fc-7404a1fc0b46",
+      "location": "benchmark/corpus/planted-vulnerable/haproxy/haproxy.cfg",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "EdDSA",
+      "id": "urn:uuid:28ae4037-ead8-53e0-8880-f86fdf762553",
+      "location": "benchmark/corpus/planted-vulnerable/go/jwt_more.go",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:2a44bd0e-2e15-5dda-aefe-c1699905ecaa",
+      "location": "benchmark/corpus/planted-vulnerable/python/pycryptodome_use.py",
+      "occurrences": 2,
+      "primitive": "pke",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:2b0cb904-85ca-57ee-90ec-a93f34f43504",
+      "location": "benchmark/corpus/planted-vulnerable/ts/node_more.js",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:2baf65e2-d575-576c-a6c2-064687cabcc8",
+      "location": "benchmark/corpus/planted-vulnerable/python/more_keys.py",
+      "occurrences": 2,
+      "primitive": "pke",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:307b0739-31d8-5860-9eab-76466841f489",
+      "location": "benchmark/corpus/planted-vulnerable/python/more_keys.py",
+      "occurrences": 2,
+      "primitive": "signature",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "RSA",
       "id": "urn:uuid:3185ec43-46a9-557d-b277-c37d63fd66ed",
       "location": "benchmark/corpus/planted-vulnerable/go/jwt.go",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "X25519",
+      "id": "urn:uuid:340622d7-768d-5f65-9f03-2b2de0b9a6f2",
+      "location": "benchmark/corpus/planted-vulnerable/java/MoreJca.java",
+      "occurrences": 1,
+      "primitive": "key-agree",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "RSA",
       "id": "urn:uuid:353a84f8-1ed7-5ff6-9b49-2fa40f2a139b",
       "location": "benchmark/corpus/planted-vulnerable/java/CryptoDemo.java",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "EdDSA",
+      "id": "urn:uuid:37bc91a2-04bb-5092-af34-0c2678c7fde3",
+      "location": "benchmark/corpus/planted-vulnerable/java/MoreJca.java",
+      "occurrences": 2,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:38c6b7bc-b1a6-5fed-b26e-fada4d64a710",
+      "location": "benchmark/corpus/planted-vulnerable/ts/node_more.js",
+      "occurrences": 2,
+      "primitive": "key-agree",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "X25519",
       "id": "urn:uuid:3e26166b-bb74-5066-aaf7-70fe25afa72b",
       "location": "benchmark/corpus/planted-vulnerable/python/vulnerable.py",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DH",
+      "id": "urn:uuid:3efb2a7c-5524-50ca-b051-e0eeb24a858b",
+      "location": "benchmark/corpus/planted-vulnerable/certs/dhparam.pem",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:3f8e188c-9d93-5273-acd9-de49b7ecffbd",
+      "location": "benchmark/corpus/planted-vulnerable/java/MoreJca.java",
+      "occurrences": 4,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DSA",
+      "id": "urn:uuid:4035e5f6-9e1f-510f-826d-e8c1ff9fb54d",
+      "location": "benchmark/corpus/planted-vulnerable/php/crypto.php",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:4173cc71-e526-5acf-a947-182c34e768e1",
+      "location": "benchmark/corpus/planted-vulnerable/go/more.go",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:41e2abaa-9a64-5a01-9556-6b35a9f8ec04",
+      "location": "benchmark/corpus/planted-vulnerable/ts/webcrypto.ts",
+      "occurrences": 2,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:423d0714-e732-5fbe-bc8a-29c6a3b855a1",
+      "location": "benchmark/corpus/planted-vulnerable/python/more_keys.py",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:457f2732-fc19-545b-9bc3-799f792285cd",
+      "location": "benchmark/corpus/planted-vulnerable/go/more.go",
+      "occurrences": 2,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:4591f6b2-c634-5be6-ae3d-cc0b97a32bcf",
+      "location": "benchmark/corpus/planted-vulnerable/java/MoreJca.java",
+      "occurrences": 1,
+      "primitive": "pke",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "EdDSA",
+      "id": "urn:uuid:46a8f1d3-0961-5591-9724-0865ac09f7bb",
+      "location": "benchmark/corpus/planted-vulnerable/ruby/crypto.rb",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:4a37b91d-4da9-5855-912e-62dc1ba74a60",
+      "location": "benchmark/corpus/planted-vulnerable/python/jwt_tokens.py",
+      "occurrences": 2,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:4b18c5eb-b625-58e9-8b8a-c8e46bbdc652",
+      "location": "benchmark/corpus/planted-vulnerable/certs/server.crt",
+      "occurrences": 1,
+      "primitive": "signature",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "RSA",
       "id": "urn:uuid:4c424f0a-896c-560b-803d-c3a2ab567937",
       "location": "benchmark/corpus/planted-vulnerable/go/main.go",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:4decbc4e-81e3-57a4-82d0-47d7926105aa",
+      "location": "benchmark/corpus/planted-vulnerable/go/jwt_more.go",
+      "occurrences": 2,
+      "primitive": "signature",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "RSA",
       "id": "urn:uuid:5267c778-7501-5a8a-a31f-b431dd713f5c",
       "location": "benchmark/corpus/planted-vulnerable/cs/MoreCrypto.cs",
+      "occurrences": 1,
+      "primitive": "signature",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "RSA",
       "id": "urn:uuid:52fcc846-2a3d-5bae-8a46-c13592ccb8e8",
       "location": "benchmark/corpus/planted-vulnerable/java/JwtAlgorithms.java",
+      "occurrences": 2,
+      "primitive": "signature",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
-      "algorithm": "ECDH",
-      "id": "urn:uuid:53cd834b-6490-5ff0-8d7f-76a88b329092",
-      "location": "secp256r1",
+      "algorithm": "EdDSA",
+      "id": "urn:uuid:60cf8b8b-3a54-5bf7-98fb-85147ef0ea85",
+      "location": "benchmark/corpus/planted-vulnerable/go/more.go",
+      "occurrences": 1,
+      "primitive": "signature",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "ECDH",
       "id": "urn:uuid:622abdc5-8011-5ae9-82f8-85554fc5516d",
       "location": "benchmark/corpus/planted-vulnerable/java/CryptoDemo.java",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "X25519",
+      "id": "urn:uuid:688ef073-aa51-57d8-a567-1815b6d2827d",
+      "location": "benchmark/corpus/planted-clean/nginx/hybrid.conf",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "X25519",
+      "id": "urn:uuid:68f4d08e-0273-5585-98ed-a78e0a088ac3",
+      "location": "benchmark/corpus/planted-vulnerable/ts/node_more.js",
+      "occurrences": 1,
+      "primitive": "key-agree",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "DH",
       "id": "urn:uuid:6b68282b-a7d5-5355-b05c-067326d09edd",
       "location": "benchmark/corpus/planted-vulnerable/python/vulnerable.py",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:6b80d9fd-fa34-517d-b43e-fd1d1cde4579",
+      "location": "benchmark/corpus/planted-vulnerable/go/more.go",
+      "occurrences": 2,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "EdDSA",
+      "id": "urn:uuid:6eb59095-0ce7-5c1b-a1f7-57529982043a",
+      "location": "benchmark/corpus/planted-vulnerable/ssh/id_ed25519.pub",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "EdDSA",
+      "id": "urn:uuid:6f3bac5b-4cf4-5d1a-b679-cc1ef9c590ad",
+      "location": "benchmark/corpus/planted-vulnerable/ts/node_more.js",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:70347c07-577f-5a40-8631-673adb33d86d",
+      "location": "benchmark/corpus/planted-vulnerable/python/jwt_tokens.py",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:725cd146-20c0-5725-9ed8-15bf03712b07",
+      "location": "benchmark/corpus/planted-vulnerable/php/crypto.php",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:73e9355d-e4d1-5a68-a447-c24c13ab5754",
+      "location": "benchmark/corpus/planted-vulnerable/kotlin/Tokens.kt",
+      "occurrences": 2,
+      "primitive": "pke",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "EdDSA",
+      "id": "urn:uuid:75b1b0c0-2b51-5911-87b5-4013647a6dc7",
+      "location": "benchmark/corpus/planted-vulnerable/ts/webcrypto.ts",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DH",
+      "id": "urn:uuid:784b42fa-1041-59f1-aaf9-bdcfda605687",
+      "location": "benchmark/corpus/planted-vulnerable/ruby/crypto.rb",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:7bcd4f43-e23e-586d-821d-c05fd4aca6ba",
+      "location": "benchmark/corpus/planted-vulnerable/ruby/crypto.rb",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DSA",
+      "id": "urn:uuid:7d310c78-8b79-567c-a2b0-9d12727ce1af",
+      "location": "benchmark/corpus/planted-vulnerable/cs/JwtAndLegacy.cs",
+      "occurrences": 1,
+      "primitive": "signature",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "X25519",
       "id": "urn:uuid:7e481ca7-a3f4-5e72-a92a-4c981d22fbdf",
       "location": "benchmark/corpus/planted-vulnerable/nginx/nginx.conf",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:811ef996-0254-507c-a81e-2aa8da7f67c0",
+      "location": "benchmark/corpus/planted-vulnerable/haproxy/haproxy.cfg",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "X25519",
+      "id": "urn:uuid:84f52ec3-5d02-54f2-b061-da588bede9e0",
+      "location": "benchmark/corpus/planted-vulnerable/go/tls.go",
+      "occurrences": 1,
+      "primitive": "key-agree",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "RSA",
-      "id": "urn:uuid:8b420804-41a7-5b48-a1e9-1f0ca18a8bf3",
-      "location": "sha256WithRSAEncryption",
+      "id": "urn:uuid:87153e9c-eb1b-5037-a492-6416a111a837",
+      "location": "benchmark/corpus/planted-vulnerable/php/crypto.php",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "EdDSA",
+      "id": "urn:uuid:8ac187c4-357a-533f-8b70-b79dce4f3006",
+      "location": "benchmark/corpus/planted-vulnerable/python/more_keys.py",
+      "occurrences": 2,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DH",
+      "id": "urn:uuid:8b3460e0-d5f2-5121-b331-2e3ae13fed15",
+      "location": "benchmark/corpus/planted-vulnerable/openssl/openssl.cnf",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "X25519",
+      "id": "urn:uuid:8c02ea66-a954-56bc-a2af-08457f7a6d4e",
+      "location": "benchmark/corpus/planted-vulnerable/ruby/crypto.rb",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DSA",
+      "id": "urn:uuid:8d1059ba-a22c-58a0-abd6-250367d352a3",
+      "location": "benchmark/corpus/planted-vulnerable/go/more.go",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DSA",
+      "id": "urn:uuid:8e28efee-2704-5f27-9708-03287ba10aef",
+      "location": "benchmark/corpus/planted-vulnerable/java/MoreJca.java",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:8e7ff488-5587-5971-8ac3-993fb7959ad0",
+      "location": "benchmark/corpus/planted-vulnerable/ts/node_more.js",
+      "occurrences": 2,
+      "primitive": "pke",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "RSA",
       "id": "urn:uuid:97b988fe-8bba-5ffd-ac27-b72d7963da5f",
       "location": "benchmark/corpus/planted-vulnerable/ts/crypto.ts",
+      "occurrences": 1,
+      "primitive": "pke",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "EdDSA",
+      "id": "urn:uuid:988994ea-db90-57f0-89b8-44c37724373a",
+      "location": "benchmark/corpus/planted-vulnerable/php/crypto.php",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "X25519",
+      "id": "urn:uuid:9b8fc63a-f82a-5003-a81b-b2cd3965d862",
+      "location": "benchmark/corpus/planted-vulnerable/rust/crypto.rs",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:9eb7f378-66c9-5547-ba60-f3ea62893ec6",
+      "location": "benchmark/corpus/planted-vulnerable/go/more.go",
+      "occurrences": 1,
+      "primitive": "pke",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:a2a3b65f-a213-57f6-b1fc-99f0efaf9851",
+      "location": "benchmark/corpus/planted-vulnerable/apache/httpd.conf",
+      "occurrences": 1,
+      "primitive": "key-agree",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "ECDH",
       "id": "urn:uuid:a3cdcd06-ba69-5df3-bdab-f9fc53e977cb",
       "location": "benchmark/corpus/planted-vulnerable/cs/CryptoDemo.cs",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:a3d8fca5-a325-5a54-ad5b-0d16012574ae",
+      "location": "benchmark/corpus/planted-vulnerable/ts/webcrypto.ts",
+      "occurrences": 1,
+      "primitive": "key-agree",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "RSA",
       "id": "urn:uuid:a7be0cee-c9e7-5314-a0df-fe57cbeb76a5",
       "location": "benchmark/corpus/planted-vulnerable/cs/CryptoDemo.cs",
+      "occurrences": 1,
+      "primitive": "pke",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:ab6b42e7-46a7-55c8-b519-47a891f1f91a",
+      "location": "benchmark/corpus/planted-vulnerable/php/crypto.php",
+      "occurrences": 2,
+      "primitive": "pke",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:ad2ba268-86e9-5857-95b2-13b96735c470",
+      "location": "benchmark/corpus/planted-vulnerable/ruby/crypto.rb",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:ad940e85-ef13-56a4-ba0b-0cf3357ed3c1",
+      "location": "benchmark/corpus/planted-vulnerable/rust/crypto.rs",
+      "occurrences": 2,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:aeb85841-2667-5b5d-a8df-5326ea7c6545",
+      "location": "benchmark/corpus/planted-vulnerable/rust/crypto.rs",
+      "occurrences": 1,
+      "primitive": "signature",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "RSA",
       "id": "urn:uuid:b1747b77-e458-5d2e-846e-e7e554d27d82",
       "location": "benchmark/corpus/planted-vulnerable/ts/crypto.ts",
+      "occurrences": 1,
+      "primitive": "signature",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "DSA",
       "id": "urn:uuid:b414a46d-b6d0-515c-8932-fbee1f06821d",
       "location": "benchmark/corpus/planted-vulnerable/java/CryptoDemo.java",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:b76f8899-20b6-55b3-8e31-7ba93093476f",
+      "location": "benchmark/corpus/planted-vulnerable/java/MoreJca.java",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:b7aeed31-8f35-5025-81b4-f0b0a8c0b322",
+      "location": "benchmark/corpus/planted-vulnerable/php/crypto.php",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DH",
+      "id": "urn:uuid:b7b6cecf-f477-5a1c-ab26-e9ac615447a9",
+      "location": "benchmark/corpus/planted-vulnerable/php/crypto.php",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:b938a525-cd39-519c-9c94-c6457ffb719d",
+      "location": "benchmark/corpus/planted-vulnerable/cs/JwtAndLegacy.cs",
+      "occurrences": 4,
+      "primitive": "pke",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "ECDH",
       "id": "urn:uuid:b96cd96a-b29f-5947-bbd8-0295dbb604af",
       "location": "benchmark/corpus/planted-vulnerable/ts/crypto.ts",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DH",
+      "id": "urn:uuid:c04bae8c-cef8-5b75-98d2-273a8845ae2e",
+      "location": "benchmark/corpus/planted-vulnerable/ts/node_more.js",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:c3494b78-2c89-55ab-b0e2-43f38decca0a",
+      "location": "benchmark/corpus/planted-vulnerable/kotlin/Tokens.kt",
+      "occurrences": 1,
+      "primitive": "key-agree",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "ECDSA",
       "id": "urn:uuid:c536ca3c-ba10-517a-ad9e-4ff5ccab4f6b",
       "location": "benchmark/corpus/planted-vulnerable/go/main.go",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:c54b8a66-b591-5d26-a438-33feaf8f2013",
+      "location": "benchmark/corpus/planted-vulnerable/cs/JwtAndLegacy.cs",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:c9d5b29c-a99b-5494-8661-04e84408618a",
+      "location": "benchmark/corpus/planted-vulnerable/go/tls.go",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:ccca86e1-f14b-5212-a699-de1b005b6eba",
+      "location": "benchmark/corpus/planted-vulnerable/openssl/openssl.cnf",
+      "occurrences": 1,
+      "primitive": "key-agree",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "RSA",
-      "id": "urn:uuid:cfce1465-4ec2-5fb5-9991-9b914c48070a",
-      "location": "pkg:pypi/rsa",
+      "id": "urn:uuid:cdcab6d2-bd4b-5de7-a289-f7e18898745a",
+      "location": "benchmark/corpus/planted-vulnerable/kotlin/Tokens.kt",
+      "occurrences": 2,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "X25519",
+      "id": "urn:uuid:cdf85b63-000e-5ee8-9628-1065c85f7374",
+      "location": "benchmark/corpus/planted-vulnerable/php/crypto.php",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DSA",
+      "id": "urn:uuid:cfaf783f-8635-5ffa-8915-b98ffaf9981b",
+      "location": "benchmark/corpus/planted-vulnerable/python/pycryptodome_use.py",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:d5bb44f6-4f6d-5248-b148-16ed8ed75487",
+      "location": "benchmark/corpus/planted-vulnerable/ruby/crypto.rb",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DSA",
+      "id": "urn:uuid:d6759c27-18be-51ef-936b-e2472d0764e6",
+      "location": "benchmark/corpus/planted-vulnerable/python/more_keys.py",
+      "occurrences": 2,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:da2de5d4-edbf-54b7-b8dc-e862b5e2b815",
+      "location": "benchmark/corpus/planted-vulnerable/rust/crypto.rs",
+      "occurrences": 2,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "DSA",
+      "id": "urn:uuid:df2c3a54-aaef-5d86-82f0-3af506b845b5",
+      "location": "benchmark/corpus/planted-vulnerable/ruby/crypto.rb",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:dfde984f-144f-5652-8f62-4c06698b9848",
+      "location": "benchmark/corpus/planted-vulnerable/go/jwt_more.go",
+      "occurrences": 2,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:e0090c1b-0ad8-5091-9c6c-4928d75aae31",
+      "location": "benchmark/corpus/planted-vulnerable/python/more_keys.py",
+      "occurrences": 2,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:e92fc260-f986-5b2e-8546-4099c9f67c60",
+      "location": "benchmark/corpus/planted-vulnerable/ruby/crypto.rb",
+      "occurrences": 3,
+      "primitive": "pke",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "X25519",
+      "id": "urn:uuid:ebb89c2c-8401-5e40-a5c8-2891c737f001",
+      "location": "benchmark/corpus/planted-vulnerable/go/more.go",
+      "occurrences": 2,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "X25519",
+      "id": "urn:uuid:ede3289d-36da-552f-b06e-8eb8046a75ef",
+      "location": "benchmark/corpus/planted-vulnerable/apache/httpd.conf",
+      "occurrences": 1,
+      "primitive": "key-agree",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:f35681b1-030e-5ac1-bf38-ed372115a512",
+      "location": "benchmark/corpus/planted-vulnerable/certs/ec-p384.crt",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "RSA",
+      "id": "urn:uuid:f4830af9-68b9-53cc-bdb5-d844b9f10e20",
+      "location": "benchmark/corpus/planted-fixtures/service/nosem.py",
+      "occurrences": 1,
+      "primitive": "pke",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "ECDSA",
       "id": "urn:uuid:f8f014a7-d7a8-5a96-9505-f09a517cf403",
       "location": "benchmark/corpus/planted-vulnerable/cs/CryptoDemo.cs",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDSA",
+      "id": "urn:uuid:f9f22962-21b6-5a77-964e-56394c8eeaac",
+      "location": "benchmark/corpus/planted-vulnerable/ts/webcrypto.ts",
+      "occurrences": 1,
+      "primitive": "signature",
+      "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
+    },
+    {
+      "algorithm": "ECDH",
+      "id": "urn:uuid:fc7370b3-ad47-5163-9e92-d441766dd109",
+      "location": "benchmark/corpus/planted-vulnerable/python/pycryptodome_use.py",
+      "occurrences": 1,
+      "primitive": "key-agree",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     },
     {
       "algorithm": "ECDH",
       "id": "urn:uuid:fdcafa1f-5c9e-5349-ac40-3433ade9492e",
       "location": "benchmark/corpus/planted-vulnerable/python/vulnerable.py",
+      "occurrences": 1,
+      "primitive": "key-agree",
       "reason": "Planted corpus already in this repository. Accepted so CI fails only when a new quantum-vulnerable use appears."
     }
   ],
-  "version": 1
+  "version": 2
 }

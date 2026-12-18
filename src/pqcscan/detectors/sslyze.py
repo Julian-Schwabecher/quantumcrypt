@@ -7,6 +7,7 @@ X25519MLKEM768, is `ScanCommand.SUPPORTED_GROUPS`.
 
 from __future__ import annotations
 
+import warnings
 from datetime import datetime
 
 from pqcscan.detectors.tlsmap import CertificateFact, TlsObservation, findings_from_observation
@@ -28,8 +29,8 @@ def scan(targets: list[str], timeout: int = 120) -> tuple[list[RawFinding], Dete
     requests = []
     bad: list[str] = []
     for target in targets:
-        host, port = _split_target(target)
         try:
+            host, port = split_target(target)
             requests.append(
                 ServerScanRequest(
                     server_location=ServerNetworkLocation(hostname=host, port=port),
@@ -44,24 +45,27 @@ def scan(targets: list[str], timeout: int = 120) -> tuple[list[RawFinding], Dete
                 )
             )
         except unresolved:
-            bad.append(target)
+            bad.append(f"{target} did not resolve")
         except Exception as exc:  # malformed target or API mismatch
             bad.append(f"{target} ({exc})")
     if not requests:
         return [], DetectorStatus("sslyze", "error", "No scannable targets. " + "; ".join(bad))
-    scanner = Scanner()
-    scanner.queue_scans(requests)
     findings: list[RawFinding] = []
-    for result in scanner.get_results():
-        location = result.server_location
-        host = location.hostname
-        port = location.port
-        scan_result = result.scan_result
-        if scan_result is None:
-            bad.append(f"{host}:{port} unreachable")
-            continue
-        observation = _observe(host, port, scan_result, sslyze)
-        findings.extend(findings_from_observation(observation))
+    with warnings.catch_warnings():
+        # sslyze's bundled trust stores trip deprecation notices in `cryptography`. They are not the user's.
+        warnings.simplefilter("ignore")
+        scanner = Scanner()
+        scanner.queue_scans(requests)
+        for result in scanner.get_results():
+            location = result.server_location
+            host = location.hostname
+            port = location.port
+            scan_result = result.scan_result
+            if scan_result is None:
+                bad.append(f"{host}:{port} unreachable")
+                continue
+            observation = _observe(host, port, scan_result, sslyze)
+            findings.extend(findings_from_observation(observation))
     detail = "certificate_info, TLS versions, supported_groups"
     if bad:
         detail += "; " + "; ".join(bad)
@@ -118,44 +122,35 @@ def _names(values: object) -> list[str]:
 
 
 def _certificate(leaf: object) -> CertificateFact:
-    subject = ""
-    for attr in ("subject",):
-        value = getattr(leaf, attr, None)
-        if value:
-            subject = str(value)
-            break
-    as_cryptography = getattr(leaf, "as_cryptography", None)
-    crypto_cert = as_cryptography() if callable(as_cryptography) else None
-    public = None
-    signature = ""
-    not_before = ""
-    not_after = ""
-    if crypto_cert is not None:
-        subject = crypto_cert.subject.rfc4514_string()
-        public = crypto_cert.public_key()
-        oid = getattr(crypto_cert.signature_algorithm_oid, "dotted_string", "")
-        from pqcscan.detectors.cyclonedx import algorithm_for_oid
+    """Read the leaf. sslyze 7 hands back a `cryptography` certificate; older builds wrap one."""
+    from pqcscan.detectors.cyclonedx import algorithm_for_oid
 
-        signature = algorithm_for_oid(str(oid)) or getattr(crypto_cert.signature_algorithm_oid, "_name", "") or str(oid)
-        not_before = _iso(getattr(crypto_cert, "not_valid_before_utc", None) or getattr(crypto_cert, "not_valid_before", None))
-        not_after = _iso(getattr(crypto_cert, "not_valid_after_utc", None) or getattr(crypto_cert, "not_valid_after", None))
-    else:
-        public = getattr(leaf, "public_key", None)
-        if callable(public):
-            public = public()
-        signature = str(getattr(leaf, "signature_algorithm_oid", "") or "")
-        not_before = _iso(getattr(leaf, "not_valid_before", None))
-        not_after = _iso(getattr(leaf, "not_valid_after", None))
-    key_type = type(public).__name__ if public is not None else ""
+    as_cryptography = getattr(leaf, "as_cryptography", None)
+    certificate = as_cryptography() if callable(as_cryptography) else leaf
+    subject = ""
+    name = getattr(certificate, "subject", None)
+    to_string = getattr(name, "rfc4514_string", None)
+    if callable(to_string):
+        subject = to_string()
+    public = getattr(certificate, "public_key", None)
+    if callable(public):
+        public = public()
+    signature_oid = getattr(certificate, "signature_algorithm_oid", None)
+    dotted = str(getattr(signature_oid, "dotted_string", "") or "")
+    signature = algorithm_for_oid(dotted) or str(getattr(signature_oid, "_name", "") or "") or dotted
+    # The *_utc properties are timezone-aware. The older ones are naive and deprecated.
+    not_before = _iso(getattr(certificate, "not_valid_before_utc", None))
+    not_after = _iso(getattr(certificate, "not_valid_after_utc", None))
     key_size = getattr(public, "key_size", None)
-    size = int(key_size) if isinstance(key_size, int) else None
+    curve = str(getattr(getattr(public, "curve", None), "name", "") or "")
     return CertificateFact(
         subject=subject,
-        key_type=key_type,
-        key_size=size,
+        key_type=type(public).__name__ if public is not None else "",
+        key_size=int(key_size) if isinstance(key_size, int) else None,
         signature_algorithm=signature,
         not_valid_before=not_before,
         not_valid_after=not_after,
+        curve=curve,
     )
 
 
@@ -167,13 +162,26 @@ def _iso(value: object) -> str:
     return ""
 
 
-def _split_target(target: str) -> tuple[str, int]:
+def split_target(target: str) -> tuple[str, int]:
+    """host, host:port, [v6]:port, or a URL. Raises ValueError with a sentence a person can act on."""
     text = target.strip()
+    if "://" in text:
+        text = text.split("://", 1)[1]
+    text = text.split("/", 1)[0]
+    if not text:
+        raise ValueError(f"Not a TLS target: {target!r}. Give a host, host:port, or an https URL.")
     if text.startswith("["):
         host, _, rest = text[1:].partition("]")
-        port = int(rest[1:]) if rest.startswith(":") and rest[1:].isdigit() else 443
-        return host, port
+        if not rest:
+            return host, 443
+        return host, _port(rest.lstrip(":"), target)
     if text.count(":") == 1:
         host, port_text = text.split(":")
-        return host, int(port_text)
+        return host, _port(port_text, target)
     return text, 443
+
+
+def _port(text: str, target: str) -> int:
+    if not text.isdigit() or not 0 < int(text) < 65536:
+        raise ValueError(f"The port in {target!r} is not a number between 1 and 65535.")
+    return int(text)

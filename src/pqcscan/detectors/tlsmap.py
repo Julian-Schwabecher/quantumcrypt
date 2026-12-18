@@ -15,6 +15,7 @@ class CertificateFact:
     signature_algorithm: str = ""
     not_valid_before: str = ""
     not_valid_after: str = ""
+    curve: str = ""
 
 
 @dataclass
@@ -57,6 +58,7 @@ def findings_from_observation(observation: TlsObservation) -> list[RawFinding]:
                     symbol="certificate-key",
                     asset_type="certificate",
                     key_size=certificate.key_size,
+                    curve=certificate.curve,
                     primitive_hint="signature",
                     subject=certificate.subject,
                     not_before=certificate.not_valid_before,
@@ -93,6 +95,7 @@ def _host_finding(
     subject: str = "",
     not_before: str = "",
     not_after: str = "",
+    curve: str = "",
 ) -> RawFinding:
     return RawFinding(
         algorithm=algorithm,
@@ -104,6 +107,7 @@ def _host_finding(
         snippet=snippet,
         context="tls-ingress",
         asset_type=asset_type,
+        curve=curve,
         subject=subject,
         not_valid_before=not_before,
         not_valid_after=not_after,

@@ -2,22 +2,28 @@ rules:
   - id: go-rsa-generate
     languages: [go]
     severity: ERROR
-    message: rsa.GenerateKey is quantum-vulnerable under NIST IR 8547.
+    message: rsa.GenerateKey is quantum-vulnerable under NIST IR 8547. bits=<$BITS>
     metadata:
       algorithm: RSA
       primitive: pke
       confidence: high
-    pattern: rsa.GenerateKey(...)
+    pattern-either:
+      - pattern: rsa.GenerateKey($R, $BITS)
+      - pattern: rsa.GenerateMultiPrimeKey($R, $N, $BITS)
 
   - id: go-ecdsa-generate
     languages: [go]
     severity: ERROR
-    message: ecdsa.GenerateKey is quantum-vulnerable under NIST IR 8547.
+    message: ecdsa.GenerateKey is quantum-vulnerable under NIST IR 8547. curve=<$CURVE>
     metadata:
       algorithm: ECDSA
       primitive: signature
       confidence: high
-    pattern: ecdsa.GenerateKey(...)
+    pattern-either:
+      - pattern: ecdsa.GenerateKey(elliptic.$CURVE(), ...)
+      - patterns:
+          - pattern: ecdsa.GenerateKey(...)
+          - pattern-not: ecdsa.GenerateKey(elliptic.$CURVE(), ...)
 
   - id: go-ed25519-generate
     languages: [go]
@@ -29,35 +35,71 @@ rules:
       confidence: high
     pattern: ed25519.GenerateKey(...)
 
-  - id: go-p256
+  - id: go-dsa-generate
     languages: [go]
     severity: ERROR
-    message: P-256 is a quantum-vulnerable elliptic curve under NIST IR 8547.
+    message: crypto/dsa is quantum-vulnerable under NIST IR 8547.
     metadata:
-      algorithm: P-256
+      algorithm: DSA
+      primitive: signature
+      confidence: high
+    pattern-either:
+      - pattern: dsa.GenerateKey(...)
+      - pattern: dsa.GenerateParameters(...)
+
+  - id: go-elliptic-curve
+    languages: [go]
+    severity: ERROR
+    message: This named curve is quantum-vulnerable under NIST IR 8547. alg=<$CURVE>
+    metadata:
       primitive: key-agree
       confidence: high
-    pattern: elliptic.P256()
+    patterns:
+      - pattern-either:
+          - pattern: elliptic.$CURVE()
+          - pattern: ecdh.$CURVE()
+      - pattern-not-inside: ecdsa.GenerateKey(...)
+      - metavariable-regex:
+          metavariable: $CURVE
+          regex: ^P(224|256|384|521)$
+
+  - id: go-x25519
+    languages: [go]
+    severity: ERROR
+    message: X25519 key agreement is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: X25519
+      primitive: key-agree
+      confidence: high
+    pattern-either:
+      - pattern: ecdh.X25519()
+      - pattern: curve25519.X25519(...)
+      - pattern: curve25519.ScalarMult(...)
+      - pattern: curve25519.ScalarBaseMult(...)
 
   - id: go-md5
     languages: [go]
     severity: WARNING
-    message: md5.New is a classical weakness.
+    message: MD5 is a classical weakness.
     metadata:
       algorithm: MD5
       primitive: hash
       confidence: high
-    pattern: md5.New()
+    pattern-either:
+      - pattern: md5.New()
+      - pattern: md5.Sum(...)
 
   - id: go-sha1
     languages: [go]
     severity: WARNING
-    message: sha1.New is a classical weakness.
+    message: SHA-1 is a classical weakness.
     metadata:
       algorithm: SHA-1
       primitive: hash
       confidence: high
-    pattern: sha1.New()
+    pattern-either:
+      - pattern: sha1.New()
+      - pattern: sha1.Sum(...)
 
   - id: go-3des
     languages: [go]
@@ -69,10 +111,30 @@ rules:
       confidence: high
     pattern: des.NewTripleDESCipher(...)
 
+  - id: go-des
+    languages: [go]
+    severity: WARNING
+    message: DES is a classical weakness.
+    metadata:
+      algorithm: DES
+      primitive: block-cipher
+      confidence: high
+    pattern: des.NewCipher(...)
+
+  - id: go-rc4
+    languages: [go]
+    severity: WARNING
+    message: RC4 is a classical weakness.
+    metadata:
+      algorithm: RC4
+      primitive: stream-cipher
+      confidence: high
+    pattern: rc4.NewCipher(...)
+
   - id: go-jwt-rsa
     languages: [go]
     severity: ERROR
-    message: JWT SigningMethodRS256 is an RSA signature and is quantum-vulnerable under NIST IR 8547.
+    message: This JWT signing method is an RSA signature and is quantum-vulnerable under NIST IR 8547.
     metadata:
       algorithm: RSA
       primitive: signature
@@ -80,34 +142,82 @@ rules:
       context: auth-signing
     pattern-either:
       - pattern: jwt.SigningMethodRS256
+      - pattern: jwt.SigningMethodRS384
+      - pattern: jwt.SigningMethodRS512
+      - pattern: jwt.SigningMethodPS256
+      - pattern: jwt.SigningMethodPS384
+      - pattern: jwt.SigningMethodPS512
       - pattern: SigningMethodRS256
+
+  - id: go-jwt-ecdsa
+    languages: [go]
+    severity: ERROR
+    message: This JWT signing method is an ECDSA signature and is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: ECDSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    pattern-either:
+      - pattern: jwt.SigningMethodES256
+      - pattern: jwt.SigningMethodES384
+      - pattern: jwt.SigningMethodES512
+
+  - id: go-jwt-eddsa
+    languages: [go]
+    severity: ERROR
+    message: This JWT signing method is EdDSA and is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: EdDSA
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    pattern: jwt.SigningMethodEdDSA
 
   - id: go-rsa-sign-pkcs1
     languages: [go]
     severity: ERROR
-    message: rsa.SignPKCS1v15 is an RSA signature and is quantum-vulnerable under NIST IR 8547.
+    message: RSA PKCS1 v1.5 signing is quantum-vulnerable under NIST IR 8547.
     metadata:
       algorithm: RSA
       primitive: signature
       confidence: high
       context: auth-signing
-    pattern: rsa.SignPKCS1v15(...)
+    pattern-either:
+      - pattern: rsa.SignPKCS1v15(...)
+      - pattern: rsa.VerifyPKCS1v15(...)
 
   - id: go-rsa-sign-pss
     languages: [go]
     severity: ERROR
-    message: rsa.SignPSS is an RSA signature and is quantum-vulnerable under NIST IR 8547.
+    message: RSA-PSS signing is quantum-vulnerable under NIST IR 8547.
     metadata:
       algorithm: RSA
       primitive: signature
       confidence: high
       context: auth-signing
-    pattern: rsa.SignPSS(...)
+    pattern-either:
+      - pattern: rsa.SignPSS(...)
+      - pattern: rsa.VerifyPSS(...)
+
+  - id: go-rsa-encrypt
+    languages: [go]
+    severity: ERROR
+    message: RSA encryption or key transport is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA-OAEP
+      primitive: pke
+      confidence: high
+    pattern-either:
+      - pattern: rsa.EncryptOAEP(...)
+      - pattern: rsa.DecryptOAEP(...)
+      - pattern: rsa.EncryptPKCS1v15(...)
+      - pattern: rsa.DecryptPKCS1v15(...)
 
   - id: go-ecdsa-sign
     languages: [go]
     severity: ERROR
-    message: ecdsa.Sign is quantum-vulnerable under NIST IR 8547.
+    message: ECDSA signing is quantum-vulnerable under NIST IR 8547.
     metadata:
       algorithm: ECDSA
       primitive: signature
@@ -116,17 +226,48 @@ rules:
     pattern-either:
       - pattern: ecdsa.Sign(...)
       - pattern: ecdsa.SignASN1(...)
+      - pattern: ecdsa.Verify(...)
+      - pattern: ecdsa.VerifyASN1(...)
 
   - id: go-ed25519-sign
     languages: [go]
     severity: ERROR
-    message: ed25519.Sign is quantum-vulnerable under NIST IR 8547.
+    message: Ed25519 signing is quantum-vulnerable under NIST IR 8547.
     metadata:
       algorithm: Ed25519
       primitive: signature
       confidence: high
       context: auth-signing
-    pattern: ed25519.Sign(...)
+    pattern-either:
+      - pattern: ed25519.Sign(...)
+      - pattern: ed25519.Verify(...)
+
+  - id: go-tls-groups
+    languages: [go]
+    severity: ERROR
+    message: This TLS key-agreement group is named in code. The name decides the class. alg=<$GROUP>
+    metadata:
+      confidence: high
+      context: tls-ingress
+    patterns:
+      - pattern: tls.$GROUP
+      - metavariable-regex:
+          metavariable: $GROUP
+          regex: ^(CurveP256|CurveP384|CurveP521|X25519|X25519MLKEM768)$
+
+  - id: go-tls-legacy
+    languages: [go]
+    severity: WARNING
+    message: This TLS or SSL version is a classical protocol defect. alg=<$V>
+    metadata:
+      asset_type: protocol
+      confidence: high
+      context: tls-ingress
+    patterns:
+      - pattern: tls.$V
+      - metavariable-regex:
+          metavariable: $V
+          regex: ^Version(TLS10|TLS11|SSL30)$
 
   - id: go-mldsa
     languages: [go]
@@ -143,59 +284,42 @@ rules:
       - pattern: mldsa.GenerateKey(...)
       - pattern: mldsa.Verify(...)
 
-  - id: go-jwt-builtin-rsa
-    languages: [go]
-    severity: ERROR
-    message: This JWT algorithm name is an RSA signature and is quantum-vulnerable under NIST IR 8547.
-    metadata:
-      algorithm: RSA
-      primitive: signature
-      confidence: high
-      context: auth-signing
-    pattern-either:
-      - pattern: lookupBuiltinSignatureAlgorithm("RS256")
-      - pattern: lookupBuiltinSignatureAlgorithm("RS384")
-      - pattern: lookupBuiltinSignatureAlgorithm("RS512")
-      - pattern: lookupBuiltinSignatureAlgorithm("PS256")
-      - pattern: lookupBuiltinSignatureAlgorithm("PS384")
-      - pattern: lookupBuiltinSignatureAlgorithm("PS512")
-
-  - id: go-jwt-builtin-ecdsa
-    languages: [go]
-    severity: ERROR
-    message: This JWT algorithm name is an ECDSA signature and is quantum-vulnerable under NIST IR 8547.
-    metadata:
-      algorithm: ECDSA
-      primitive: signature
-      confidence: high
-      context: auth-signing
-    pattern-either:
-      - pattern: lookupBuiltinSignatureAlgorithm("ES256")
-      - pattern: lookupBuiltinSignatureAlgorithm("ES384")
-      - pattern: lookupBuiltinSignatureAlgorithm("ES512")
-
-  - id: go-jwt-builtin-eddsa
-    languages: [go]
-    severity: ERROR
-    message: This JWT algorithm name is EdDSA and is quantum-vulnerable under NIST IR 8547.
-    metadata:
-      algorithm: EdDSA
-      primitive: signature
-      confidence: high
-      context: auth-signing
-    pattern-either:
-      - pattern: lookupBuiltinSignatureAlgorithm("EdDSA")
-      - pattern: lookupBuiltinSignatureAlgorithm("Ed25519")
-
-  - id: go-jwt-builtin-mldsa
+  - id: go-mlkem-768
     languages: [go]
     severity: INFO
-    message: This JWT algorithm name is ML-DSA (FIPS 204) and is PQC-ready.
+    message: ML-KEM-768 (FIPS 203) is PQC-ready.
     metadata:
-      algorithm: ML-DSA
-      primitive: signature
+      algorithm: ML-KEM-768
+      primitive: kem
       confidence: high
     pattern-either:
-      - pattern: lookupBuiltinSignatureAlgorithm("ML-DSA-44")
-      - pattern: lookupBuiltinSignatureAlgorithm("ML-DSA-65")
-      - pattern: lookupBuiltinSignatureAlgorithm("ML-DSA-87")
+      - pattern: mlkem.GenerateKey768()
+      - pattern: mlkem.NewEncapsulationKey768(...)
+      - pattern: mlkem.NewDecapsulationKey768(...)
+
+  - id: go-mlkem-1024
+    languages: [go]
+    severity: INFO
+    message: ML-KEM-1024 (FIPS 203) is PQC-ready.
+    metadata:
+      algorithm: ML-KEM-1024
+      primitive: kem
+      confidence: high
+    pattern-either:
+      - pattern: mlkem.GenerateKey1024()
+      - pattern: mlkem.NewEncapsulationKey1024(...)
+      - pattern: mlkem.NewDecapsulationKey1024(...)
+
+  - id: go-jwt-builtin
+    languages: [go]
+    severity: ERROR
+    message: This JWT algorithm name is looked up in code. The name decides the class. alg=<$ALG>
+    metadata:
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    patterns:
+      - pattern: lookupBuiltinSignatureAlgorithm("$ALG")
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: ^((RS|PS|ES)(256|384|512)|EdDSA|Ed25519|ML-DSA-(44|65|87))$

@@ -2,36 +2,48 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PQC Scan pyjwt</title>
 <style>
-:root { color-scheme: light; }
-body { margin: 0; background: #f3efe6; color: #1c1917; font: 15px/1.45 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+:root { color-scheme: light dark; --paper: #f3efe6; --panel: #fffdf8; --ink: #1c1917; --quiet: #57534e; --line: #d6d3d1; --soft: #e7e5e4; --note: #ffedd5; --note-line: #fdba74; --accent: #9a3412; --good: #166534; }
+@media (prefers-color-scheme: dark) { :root { --paper: #1c1917; --panel: #292524; --ink: #f5f5f4; --quiet: #a8a29e; --line: #44403c; --soft: #3a3532; --note: #431407; --note-line: #9a3412; --accent: #fdba74; --good: #86efac; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
 main { max-width: 1080px; margin: 0 auto; padding: 32px 24px 64px; }
-header { display: flex; justify-content: space-between; gap: 24px; align-items: flex-end; border-bottom: 2px solid #1c1917; padding-bottom: 16px; }
+header { display: flex; justify-content: space-between; gap: 24px; align-items: flex-end; border-bottom: 2px solid var(--ink); padding-bottom: 16px; }
+header > p { max-width: 46ch; }
 h1 { font-size: 28px; letter-spacing: -0.03em; margin: 0; }
-h2 { font-size: 18px; margin: 32px 0 8px; }
-h3 { font-size: 16px; margin: 0 0 4px; }
-.meta { margin: 4px 0 0; color: #57534e; }
-.counts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 20px; }
-.card { background: #fffdf8; border: 1px solid #d6d3d1; padding: 12px 14px; }
+h2 { font-size: 19px; margin: 36px 0 10px; }
+h3 { font-size: 16px; margin: 0 0 6px; overflow-wrap: anywhere; }
+.meta { margin: 4px 0 0; color: var(--quiet); font-size: 13px; }
+.counts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-top: 20px; }
+.card, .ticket, .group { background: var(--panel); border: 1px solid var(--line); }
+.card { padding: 12px 14px; }
 .card b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; letter-spacing: -0.04em; }
-.card span { color: #57534e; font-size: 13px; }
-table { width: 100%; border-collapse: collapse; background: #fffdf8; }
-th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid #e7e5e4; vertical-align: top; font-size: 14px; }
-th { font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: #57534e; }
-.num { font-variant-numeric: tabular-nums; }
-code { font-family: "IBM Plex Mono", "Source Code Pro", ui-monospace, monospace; font-size: 12px; }
-.muted { color: #57534e; font-size: 12px; }
-.band { display: inline-block; padding: 1px 6px; border-radius: 999px; font-size: 12px; }
-.band-critical { background: #7f1d1d; color: #fff; }
-.band-high { background: #9a3412; color: #fff; }
-.band-medium { background: #b45309; color: #fff; }
-.band-low { background: #a8a29e; color: #1c1917; }
-.band-info { background: #e7e5e4; color: #1c1917; }
-.group { background: #fffdf8; border: 1px solid #d6d3d1; padding: 12px 16px; margin: 10px 0; }
-.note { background: #ffedd5; border: 1px solid #fdba74; padding: 10px 12px; }
-footer { margin-top: 28px; color: #57534e; font-size: 13px; }
-@media (max-width: 800px) { .counts { grid-template-columns: 1fr 1fr; } header { display: block; } }
+.card span { color: var(--quiet); font-size: 13px; }
+.ticket { padding: 14px 18px; margin: 10px 0; border-left: 4px solid var(--accent); }
+.ticket .num { color: var(--quiet); font-variant-numeric: tabular-nums; }
+.chips { margin: 0 0 8px; }
+.chip { display: inline-block; margin: 0 6px 4px 0; padding: 1px 8px; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--quiet); }
+.chip-yes { border-color: var(--accent); color: var(--accent); }
+.facts { margin: 0 0 8px; padding-left: 20px; }
+.next { margin: 8px 0 0; }
+.group { padding: 12px 16px; margin: 10px 0; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--soft); vertical-align: top; font-size: 14px; }
+th { font-size: 12px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--quiet); }
+th:first-child, td:first-child { width: 34%; }
+td.n { font-variant-numeric: tabular-nums; text-align: right; }
+code { font-family: "IBM Plex Mono", "Source Code Pro", ui-monospace, monospace; font-size: 12px; overflow-wrap: anywhere; }
+.class { font-size: 12px; white-space: nowrap; }
+.class-quantum-vulnerable { color: var(--accent); font-weight: 600; }
+.class-pqc-ready { color: var(--good); font-weight: 600; }
+.note { background: var(--note); border: 1px solid var(--note-line); padding: 10px 12px; }
+details { background: var(--panel); border: 1px solid var(--line); padding: 8px 14px; margin: 10px 0; overflow-x: auto; }
+.ticket details { border: 0; padding: 0; margin: 0 0 8px; }
+summary { cursor: pointer; }
+footer { margin-top: 28px; color: var(--quiet); font-size: 13px; }
+@media (max-width: 800px) { header { display: block; } }
 </style>
 </head>
 <body>
@@ -39,23 +51,23 @@ footer { margin-top: 28px; color: #57534e; font-size: 13px; }
 <header>
   <div>
     <h1>PQC Scan</h1>
-    <p class="meta">pyjwt · version 0.1.0 · CycloneDX 1.6</p>
+    <p class="meta">pyjwt · version 0.2.0 · CycloneDX 1.6</p>
   </div>
   <p class="meta">This is an inventory from a rule table. It is not a result under NIST IR 8547, FIPS 203, FIPS 204, FIPS 205, CCCS ITSM.40.001, or ITSP.40.111.</p>
 </header>
-<section class="counts">
-  <div class="card"><b>4</b><span>new quantum-vulnerable</span></div>
-  <div class="card"><b>0</b><span>already in the baseline</span></div>
-  <div class="card"><b>0</b><span>confidentiality past end of 2031</span></div>
-  <div class="card"><b>6</b><span>omitted from tickets</span></div>
-</section>
+<section class="counts"><div class="card"><b>3</b><span>new quantum-vulnerable</span></div><div class="card"><b>0</b><span>already in the baseline</span></div><div class="card"><b>0</b><span>confidentiality past end of 2031</span></div><div class="card"><b>15</b><span>omitted from tickets</span></div><div class="card"><b>0</b><span>classical defects off the ticket list</span></div></section>
 <p class="note">No baseline file. These quantum-vulnerable findings are reported and will not fail CI until <code>.pqcscan-baseline.json</code> is committed. Findings that appear after that do fail.</p>
-<h2>Signatures</h2><ol><li>jwt: RSA signature at jwt/algorithms.py:683 (token signing, new, confidentiality past end of 2031: unknown). NIST: deprecated after 2030, disallowed after 2035, any approved size. Parameter set not visible. ITSP.40.111&#x27;s end-of-2030 RSA floor is 3072 bits, and this scan cannot check it. The quantum class does not change with size. Read the signing algorithm from configuration. Do not hard-code a replacement the verifiers do not implement yet.</li><li>jwt: ECDSA signature at jwt/algorithms.py:766 (token signing, new, confidentiality past end of 2031: unknown). NIST: deprecated after 2030, disallowed after 2035, any approved size. Parameter set not visible. ITSP.40.111 drops P-224 and binary curves by the end of 2030. The quantum class does not change with the curve. Read the signing algorithm from configuration. Do not hard-code a replacement the verifiers do not implement yet.</li><li>pyjwt: RSA signature at SHA256-RSA (name only, no source line, new, confidentiality past end of 2031: unknown). NIST: deprecated after 2030, disallowed after 2035, any approved size. Parameter set not visible. ITSP.40.111&#x27;s end-of-2030 RSA floor is 3072 bits, and this scan cannot check it. The quantum class does not change with size. This algorithm name has no source line. Confirm where it is used before scheduling a change.</li></ol><h2>Other new findings</h2><ol><li>pyjwt: RSA pke at RSA (name only, no source line, new, confidentiality past end of 2031: unknown). NIST: deprecated after 2030, disallowed after 2035, any approved size. Parameter set not visible. ITSP.40.111&#x27;s end-of-2030 RSA floor is 3072 bits, and this scan cannot check it. The quantum class does not change with size. This algorithm name has no source line. Confirm where it is used before scheduling a change.</li></ol>
-<details><summary>Test fixtures omitted from tickets</summary><ul><li>tests/keys/testkey_ed25519.pem EdDSA: test tree, kept out of the ticket list</li><li>tests/keys/testkey_ed25519.pub.pem EdDSA: test tree, kept out of the ticket list</li><li>tests/keys/testkey2_rsa.pub.pem RSA: test tree, kept out of the ticket list</li><li>tests/keys/testkey_rsa.cer RSA: test tree, kept out of the ticket list</li></ul></details>
+
+<h2>Signatures and certificates</h2><article class="ticket"><h3><span class="num">1.</span> jwt: EdDSA at jwt/algorithms.py:1114 · token signing</h3><p class="chips"><span class="chip chip-na">past 2031: n/a</span><span class="chip">1 place</span><span class="chip">semgrep</span></p><ul class="facts"><li>Confidentiality past end of 2031: not applicable, a signature is not a harvest-now-decrypt-later exposure.</li><li>NIST: deprecated after 2030, disallowed after 2035, any approved size.</li><li>Parameter set Ed25519.</li><li>ITSP.40.111 still recommends Edwards25519, Edwards448, X25519, and X448, and phases out use without a post-quantum scheme by the end of 2035.</li></ul><p class="next"><strong>Next.</strong> Read the signing algorithm from configuration. Do not hard-code a replacement the verifiers do not implement yet.</p></article><article class="ticket"><h3><span class="num">2.</span> jwt: RSA at jwt/algorithms.py:683 (+3 more) · token signing</h3><p class="chips"><span class="chip chip-na">past 2031: n/a</span><span class="chip">4 places</span><span class="chip">semgrep</span></p><ul class="facts"><li>Confidentiality past end of 2031: not applicable, a signature is not a harvest-now-decrypt-later exposure.</li><li>NIST: deprecated after 2030, disallowed after 2035, any approved size.</li><li>Parameter set not visible.</li><li>ITSP.40.111&#x27;s end-of-2030 RSA floor is 3072 bits, and this scan cannot check it.</li><li>The quantum class does not change with size.</li></ul><details><summary>4 places</summary><ul><li><code>jwt/algorithms.py:683</code></li><li><code>jwt/algorithms.py:688</code></li><li><code>jwt/algorithms.py:921</code></li><li><code>jwt/algorithms.py:934</code></li></ul></details><p class="next"><strong>Next.</strong> Read the signing algorithm from configuration. Do not hard-code a replacement the verifiers do not implement yet.</p></article><article class="ticket"><h3><span class="num">3.</span> jwt: ECDSA at jwt/algorithms.py:766 (+1 more) · token signing</h3><p class="chips"><span class="chip chip-na">past 2031: n/a</span><span class="chip">2 places</span><span class="chip">semgrep</span></p><ul class="facts"><li>Confidentiality past end of 2031: not applicable, a signature is not a harvest-now-decrypt-later exposure.</li><li>NIST: deprecated after 2030, disallowed after 2035, any approved size.</li><li>Parameter set not visible.</li><li>ITSP.40.111 drops P-224 and binary curves by the end of 2030.</li><li>The quantum class does not change with the curve.</li></ul><details><summary>2 places</summary><ul><li><code>jwt/algorithms.py:766</code></li><li><code>jwt/algorithms.py:782</code></li></ul></details><p class="next"><strong>Next.</strong> Read the signing algorithm from configuration. Do not hard-code a replacement the verifiers do not implement yet.</p></article>
+
 <h2>Where the work sits</h2>
-<section class="group"><h3>jwt</h3><ul><li><code>jwt/algorithms.py:766</code> ECDSA (signature). Read the signing algorithm from configuration. Do not hard-code a replacement the verifiers do not implement yet.</li><li><code>jwt/algorithms.py:683</code> RSA (signature). Read the signing algorithm from configuration. Do not hard-code a replacement the verifiers do not implement yet.</li></ul></section><section class="group"><h3>pyjwt</h3><ul><li><code>RSA</code> RSA (pke). This algorithm name has no source line. Confirm where it is used before scheduling a change.</li><li><code>SHA256-RSA</code> RSA (signature). This algorithm name has no source line. Confirm where it is used before scheduling a change.</li></ul></section>
+<section class="group"><h3>jwt</h3><table><thead><tr><th>Place</th><th>Algorithm</th><th>Work</th><th>Status</th></tr></thead><tbody><tr><td><code>jwt/algorithms.py:766</code></td><td>ECDSA</td><td>token signing</td><td>Read the signing algorithm from configuration. Do not hard-code a replacement the verifiers do not implement yet.</td></tr><tr><td><code>jwt/algorithms.py:1114</code></td><td>EdDSA</td><td>token signing</td><td>Read the signing algorithm from configuration. Do not hard-code a replacement the verifiers do not implement yet.</td></tr><tr><td><code>jwt/algorithms.py:683</code></td><td>RSA</td><td>token signing</td><td>Read the signing algorithm from configuration. Do not hard-code a replacement the verifiers do not implement yet.</td></tr></tbody></table></section>
+<h2>Everything else</h2>
+<details><summary>Test fixtures omitted from tickets (15)</summary><ul><li>tests/test_algorithms.py:1687 ECDSA: test tree, kept out of the ticket list</li><li>tests/test_api_jws.py:229 ECDSA: test tree, kept out of the ticket list</li><li>tests/test_api_jwt.py:440 ECDSA: test tree, kept out of the ticket list</li><li>tests/keys/testkey_rsa.cer:1 RSA: test tree, kept out of the ticket list</li><li>tests/test_api_jws.py:468 RSA: test tree, kept out of the ticket list</li><li>tests/test_api_jwt.py:516 RSA: test tree, kept out of the ticket list</li><li>tests/test_jwks_client.py:311 RSA: test tree, kept out of the ticket list</li><li>tests/keys/testkey_ec_ssh.pub:1 ECDSA: test tree, kept out of the ticket list</li><li>tests/keys/testkey_ed25519.pub:1 EdDSA: test tree, kept out of the ticket list</li><li>tests/keys/testkey_rsa.pub:1 RSA: test tree, kept out of the ticket list</li><li>tests/keys/testkey_ec.pub:1 ECDH: test tree, kept out of the ticket list</li><li>tests/keys/testkey_ed25519.pem:1 EdDSA: test tree, kept out of the ticket list</li><li>tests/keys/testkey_ed25519.pub.pem:1 EdDSA: test tree, kept out of the ticket list</li><li>tests/keys/testkey2_rsa.pub.pem:1 RSA: test tree, kept out of the ticket list</li><li>tests/keys/testkey_pkcs1.pub.pem:1 RSA: test tree, kept out of the ticket list</li></ul></details>
+<details><summary>Full inventory (18)</summary><table><thead><tr><th>Place</th><th>Algorithm</th><th>Primitive</th><th>Class</th><th>State</th><th>Seen by</th></tr></thead><tbody><tr><td><code>jwt/algorithms.py:1114</code></td><td>EdDSA</td><td>signature</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>new</td><td>semgrep</td></tr><tr><td><code>jwt/algorithms.py:683</code></td><td>RSA</td><td>signature</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>new</td><td>semgrep</td></tr><tr><td><code>jwt/algorithms.py:766</code></td><td>ECDSA</td><td>signature</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>new</td><td>semgrep</td></tr><tr><td><code>tests/keys/testkey2_rsa.pub.pem:1</code></td><td>RSA</td><td>pke</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>keys</td></tr><tr><td><code>tests/keys/testkey_ec.pub:1</code></td><td>ECDH</td><td>key-agree</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>keys</td></tr><tr><td><code>tests/keys/testkey_ec_ssh.pub:1</code></td><td>ECDSA</td><td>signature</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>keys</td></tr><tr><td><code>tests/keys/testkey_ed25519.pem:1</code></td><td>EdDSA</td><td>signature</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>keys</td></tr><tr><td><code>tests/keys/testkey_ed25519.pub.pem:1</code></td><td>EdDSA</td><td>signature</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>keys</td></tr><tr><td><code>tests/keys/testkey_ed25519.pub:1</code></td><td>EdDSA</td><td>signature</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>keys</td></tr><tr><td><code>tests/keys/testkey_pkcs1.pub.pem:1</code></td><td>RSA</td><td>pke</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>keys</td></tr><tr><td><code>tests/keys/testkey_rsa.cer:1</code></td><td>RSA</td><td>signature</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>keys</td></tr><tr><td><code>tests/keys/testkey_rsa.pub:1</code></td><td>RSA</td><td>pke</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>keys</td></tr><tr><td><code>tests/test_algorithms.py:1687</code></td><td>ECDSA</td><td>signature</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>semgrep</td></tr><tr><td><code>tests/test_api_jws.py:229</code></td><td>ECDSA</td><td>signature</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>semgrep</td></tr><tr><td><code>tests/test_api_jws.py:468</code></td><td>RSA</td><td>signature</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>semgrep</td></tr><tr><td><code>tests/test_api_jwt.py:440</code></td><td>ECDSA</td><td>signature</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>semgrep</td></tr><tr><td><code>tests/test_api_jwt.py:516</code></td><td>RSA</td><td>signature</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>semgrep</td></tr><tr><td><code>tests/test_jwks_client.py:311</code></td><td>RSA</td><td>signature</td><td><span class="class class-quantum-vulnerable">quantum-vulnerable</span></td><td>test tree</td><td>semgrep</td></tr></tbody></table></details>
+<h2>Coverage</h2><ul><li>Read: Python 26; 9 key or certificate file(s).</li></ul>
 <h2>Detectors</h2>
-<ul><li><strong>semgrep</strong> (ok, 6): local rules, metrics off, exit 0</li><li><strong>cdxgen</strong> (ok, 8): include-crypto, spec 1.6, no dependency install, no formulation</li><li><strong>config</strong> (ok, 0): nginx ssl_ecdh_curve and OpenSSL Groups, local files only</li><li><strong>cbomkit</strong> (disabled, 0): Off by default. sonar-cryptography 1.7.0 needs SonarQube; cbomkit 2.3.0 is a service. Set PQCSCAN_CBOMKIT=theia to scan certificates on disk with cbomkit-theia.</li></ul>
+<div class="group"><table><thead><tr><th>Detector</th><th>State</th><th>Findings</th><th>Detail</th></tr></thead><tbody><tr><td><strong>semgrep</strong></td><td>ok</td><td class="n">22</td><td>local rules, metrics off, 26 file(s) read</td></tr><tr><td><strong>cdxgen</strong></td><td>skipped</td><td class="n">0</td><td>Optional and not on PATH. npm install -g @cdxgen/cdxgen@13.9.0 adds library names and Java keystores.</td></tr><tr><td><strong>config</strong></td><td>ok</td><td class="n">0</td><td>OpenSSL, nginx, Apache, and HAProxy group and protocol lines, local files only; 0 file(s) read</td></tr><tr><td><strong>keys</strong></td><td>ok</td><td class="n">10</td><td>PEM, DER, and OpenSSH key and certificate files, local files only; 9 file(s) read</td></tr><tr><td><strong>cbomkit</strong></td><td>disabled</td><td class="n">0</td><td>Off by default. sonar-cryptography 1.7.0 needs SonarQube; cbomkit 2.3.0 is a service. Set PQCSCAN_CBOMKIT=theia to scan certificates on disk with cbomkit-theia.</td></tr></tbody></table></div>
 
 <footer>Rules and sources are in docs/rules.md. Test fixtures and baselined rows are omitted from SARIF errors.</footer>
 </main>

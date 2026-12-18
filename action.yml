@@ -10,11 +10,11 @@ inputs:
     required: false
     default: "."
   baseline:
-    description: "Baseline file. A missing file does not fail the job."
+    description: "Baseline file. Default: .pqcscan-baseline.json at the root of `path`. A missing file does not fail the job."
     required: false
-    default: ".pqcscan-baseline.json"
+    default: ""
   output-dir:
-    description: "Directory for cbom.json, report.html, report.md, and report.sarif"
+    description: "Directory for report.html, report.md, comment.md, report.sarif, and cbom.json"
     required: false
     default: "pqcscan-out"
   fail-on:
@@ -25,60 +25,114 @@ inputs:
     description: "Upload report.sarif to GitHub code scanning"
     required: false
     default: "true"
+  comment:
+    description: "Post the five tickets as one pull-request comment, replaced on each run"
+    required: false
+    default: "true"
+  cdxgen:
+    description: "Install cdxgen 13.9.0 for library names and Java keystores. Write the baseline with cdxgen too, or its findings are listed without failing the job."
+    required: false
+    default: "false"
+  artifact-name:
+    description: "Name of the uploaded report artifact. Change it when the action runs more than once in a workflow."
+    required: false
+    default: "pqcscan-report"
+  python-version:
+    description: "Python used to run the scan. It is installed beside the job's own Python and does not replace it."
+    required: false
+    default: "3.12"
+outputs:
+  exit-code:
+    description: "0 the gate passed, 1 a new quantum-vulnerable use, 2 the scan did not finish"
+    value: ${{ steps.scan.outputs.exit-code }}
+  report:
+    description: "Path of report.html"
+    value: ${{ inputs.output-dir }}/report.html
 runs:
   using: composite
   steps:
-    - name: Set up Python
-      uses: actions/setup-python@v5
+    - name: Find a Python for the scan
+      id: python
+      uses: actions/setup-python@v7
       with:
-        python-version: "3.11"
+        python-version: ${{ inputs.python-version }}
+        # The job's own `python` stays what the workflow set up.
+        update-environment: false
     - name: Install PQC Scan
       shell: bash
-      run: python -m pip install "${{ github.action_path }}[scan]"
+      env:
+        SCAN_PYTHON: ${{ steps.python.outputs.python-path }}
+      run: |
+        "$SCAN_PYTHON" -m venv "$RUNNER_TEMP/pqcscan-venv"
+        "$RUNNER_TEMP/pqcscan-venv/bin/python" -m pip install --quiet --disable-pip-version-check "$GITHUB_ACTION_PATH[scan]"
     - name: Install cdxgen
+      if: ${{ inputs.cdxgen == 'true' }}
+      continue-on-error: true
       shell: bash
-      run: npm install -g @cdxgen/cdxgen@13.9.0
+      run: npm install --global --no-audit --no-fund @cdxgen/cdxgen@13.9.0
     - name: Scan
       id: scan
       shell: bash
+      env:
+        SCAN_PATH: ${{ inputs.path }}
+        SCAN_BASELINE: ${{ inputs.baseline }}
+        SCAN_OUTPUT: ${{ inputs.output-dir }}
+        SCAN_FAIL_ON: ${{ inputs.fail-on }}
       run: |
+        arguments=(scan "$SCAN_PATH" --output-dir "$SCAN_OUTPUT" --fail-on "$SCAN_FAIL_ON")
+        if [ -n "$SCAN_BASELINE" ]; then
+          arguments+=(--baseline "$SCAN_BASELINE")
+        fi
         set +e
-        pqcscan scan "${{ inputs.path }}" \
-          --output-dir "${{ inputs.output-dir }}" \
-          --baseline "${{ inputs.baseline }}" \
-          --fail-on "${{ inputs.fail-on }}"
-        echo "exitcode=$?" >> "$GITHUB_OUTPUT"
-        exit 0
-    - name: Upload the HTML report
+        "$RUNNER_TEMP/pqcscan-venv/bin/pqcscan" "${arguments[@]}"
+        code=$?
+        set -e
+        echo "exit-code=$code" >> "$GITHUB_OUTPUT"
+        if [ -f "$SCAN_OUTPUT/comment.md" ]; then
+          cat "$SCAN_OUTPUT/comment.md" >> "$GITHUB_STEP_SUMMARY"
+        fi
+    - name: Upload the report
       if: ${{ !cancelled() }}
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
-        name: pqcscan-report
+        name: ${{ inputs.artifact-name }}
         if-no-files-found: ignore
         path: |
           ${{ inputs.output-dir }}/report.html
           ${{ inputs.output-dir }}/report.md
+          ${{ inputs.output-dir }}/comment.md
           ${{ inputs.output-dir }}/report.sarif
           ${{ inputs.output-dir }}/cbom.json
           ${{ inputs.output-dir }}/suggestions.md
     - name: Comment on the pull request
-      if: ${{ github.event_name == 'pull_request' && !cancelled() }}
+      if: ${{ inputs.comment == 'true' && github.event_name == 'pull_request' && !cancelled() }}
       continue-on-error: true
       shell: bash
       env:
         GH_TOKEN: ${{ github.token }}
-        REPORT: ${{ inputs.output-dir }}/report.md
+        REPORT: ${{ inputs.output-dir }}/comment.md
         REPO: ${{ github.repository }}
         PR: ${{ github.event.pull_request.number }}
-      run: python "${{ github.action_path }}/scripts/pr_comment.py"
+      run: |
+        "$RUNNER_TEMP/pqcscan-venv/bin/python" "$GITHUB_ACTION_PATH/scripts/pr_comment.py"
     - name: Upload SARIF
       if: ${{ inputs.upload-sarif == 'true' && !cancelled() }}
       continue-on-error: true
-      uses: github/codeql-action/upload-sarif@v3
+      uses: github/codeql-action/upload-sarif@v4
       with:
         sarif_file: ${{ inputs.output-dir }}/report.sarif
         category: pqcscan
-    - name: Fail on a new quantum-vulnerable use
-      if: ${{ !cancelled() && steps.scan.outputs.exitcode != '0' }}
+    - name: Fail because the scan did not finish
+      if: ${{ !cancelled() && steps.scan.outputs.exit-code != '0' && steps.scan.outputs.exit-code != '1' }}
       shell: bash
-      run: exit ${{ steps.scan.outputs.exitcode }}
+      env:
+        SCAN_EXIT: ${{ steps.scan.outputs.exit-code }}
+      run: |
+        echo "::error::pqcscan did not finish (exit ${SCAN_EXIT:-unknown}). The scan log above says why."
+        exit 2
+    - name: Fail on a new quantum-vulnerable use
+      if: ${{ !cancelled() && steps.scan.outputs.exit-code == '1' }}
+      shell: bash
+      run: |
+        echo "::error::A quantum-vulnerable use is missing from the baseline. The tickets are in the job summary."
+        exit 1

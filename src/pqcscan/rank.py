@@ -21,16 +21,48 @@ _CONTEXT = {
     "long-lived": 28,
     "auth-signing": 25,
     "data-at-rest": 20,
+    "ssh": 10,
     "": 0,
 }
 _EXPOSURE = {"host": 15, "package": 6, "file": 5}
-_SKIP = {"src", "lib", "app", "main", "source", "pkg", "internal", "benchmark", "corpus"}
 
+# Directory names that hold services rather than being one. The component is
+# the directory under them: services/payments/src/x.py belongs to "payments".
+_CONTAINERS = {
+    "app",
+    "apps",
+    "cmd",
+    "components",
+    "crates",
+    "internal",
+    "lib",
+    "libs",
+    "modules",
+    "packages",
+    "pkg",
+    "projects",
+    "services",
+    "source",
+    "src",
+}
+_BUILD_ROOTS = {"main", "test"}
+_BUILD_LANGUAGES = {"java", "kotlin", "scala", "groovy", "resources", "webapp", "python", "go", "csharp"}
+
+# Whole words only. "tls_server.py", "jwtUtils.ts", and "SignPKCS1v15" are split
+# into words first, so a match never depends on which separator a team uses.
 _HINTS = (
-    ("tls-ingress", re.compile(r"\b(tls|ssl|https|nginx)\b", re.I)),
-    ("auth-signing", re.compile(r"\b(jwt|oauth|signing|signature|\bsign\b|token)\b", re.I)),
-    ("long-lived", re.compile(r"\b(backup|archive|retention|pii|long[-_ ]lived)\b", re.I)),
-    ("data-at-rest", re.compile(r"\b(encrypt|keystore|at[-_ ]rest|storage)\b", re.I)),
+    ("tls-ingress", {"tls", "ssl", "https", "nginx", "haproxy"}),
+    ("auth-signing", {"jwt", "jws", "oauth", "oidc", "saml", "signing", "signature", "sign", "token", "verify"}),
+    ("long-lived", {"backup", "backups", "archive", "retention", "pii"}),
+    ("data-at-rest", {"encrypt", "decrypt", "keystore", "storage", "vault", "wrap", "unwrap"}),
+)
+_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")
+# Library names that end in SSL are one word. "OpenSSL::PKey::DH" is not a TLS listener.
+_SSL_LIBRARY = re.compile(r"(?i)\b(open|libre|boring|wolf|pyopen|j)ssl")
+
+_KEY_FILE_ACTION = (
+    "This is key material. Find the service that loads it; the migration item is that service's algorithm, "
+    "and the key is replaced when the protocol it serves has a post-quantum option."
 )
 
 _ACTIONS = (
@@ -51,9 +83,11 @@ _ACTIONS = (
     (("quantum-vulnerable", "key-agree", ""),
      "Replace this key agreement with ML-KEM (FIPS 203) or a hybrid that includes it."),
     (("quantum-vulnerable", "pke", ""),
-     "Replace this RSA operation with ML-KEM (FIPS 203)."),
+     "This scan cannot see what the RSA key is used for. Key transport moves to ML-KEM (FIPS 203). Signatures move to ML-DSA (FIPS 204)."),
     (("weakened", "hash", ""),
      "Replace this hash with SHA-256 or SHA-384. This is a classical defect and does not fail the post-quantum gate."),
+    (("weakened", "mac", ""),
+     "Move this MAC to HMAC-SHA-256. This is a classical defect and does not fail the post-quantum gate."),
     (("weakened", "block-cipher", ""),
      "Move this cipher to AES-256-GCM. This is a classical defect and does not fail the post-quantum gate."),
     (("weakened", "ae", ""),
@@ -71,36 +105,57 @@ _ACTIONS = (
 )
 
 
+def words(text: str) -> set[str]:
+    """Lower-case words, split on punctuation, underscores, and camelCase."""
+    found: set[str] = set()
+    text = _SSL_LIBRARY.sub(lambda match: match.group(0).lower(), text)
+    for piece in re.split(r"[^A-Za-z0-9]+", text):
+        if not piece:
+            continue
+        found.add(piece.lower())
+        found.update(part.lower() for part in _WORD.findall(piece))
+    return found
+
+
 def infer_context(location: Location, snippet: str, explicit: str) -> str:
     if explicit:
         return explicit
-    haystack = " ".join(
-        part for part in (location.path, location.symbol, location.package, location.host, snippet) if part
-    )
-    for name, pattern in _HINTS:
-        if pattern.search(haystack):
+    # Location.symbol is this scanner's own label, such as "certificate-signature". It is not evidence.
+    haystack = " ".join(part for part in (location.path, location.package, location.host, snippet) if part)
+    seen = words(haystack)
+    for name, vocabulary in _HINTS:
+        if seen & vocabulary:
             return name
     return ""
 
 
 def component_of(location: Location, root_name: str) -> str:
+    """The directory an engineer would route a ticket to. Never a guessed team name."""
     if location.kind == "host" and location.host:
-        return location.host.split(":")[0]
+        # A listener is a host and a port. Two ports on one host are two pieces of work.
+        return location.host
     if location.kind == "package" and location.package:
         return location.package.rsplit("/", 1)[-1]
     parts = [part for part in location.path.replace("\\", "/").split("/") if part and part != "."]
-    for part in parts[:-1]:
-        if part not in _SKIP and not part.startswith("."):
+    directories = [part for part in parts[:-1] if not part.startswith(".")]
+    if "src" in directories:
+        index = directories.index("src")
+        before = [part for part in directories[:index] if part.lower() not in _CONTAINERS]
+        if before:
+            return before[-1]
+        after = directories[index + 1 :]
+        if len(after) >= 2 and after[0] in _BUILD_ROOTS and after[1] in _BUILD_LANGUAGES:
+            # src/main/java/com/acme/...: the module is the directory that holds src.
+            return root_name or "root"
+    for part in directories:
+        if part.lower() not in _CONTAINERS:
             return part
-    if parts:
-        return parts[-1]
     return root_name or "root"
 
 
 def exposure_points(location: Location) -> int:
     points = _EXPOSURE.get(location.kind, 0)
-    haystack = f"{location.path} {location.host}"
-    if re.search(r"\b(public|ingress|gateway|edge|internet)\b", haystack, re.I):
+    if words(f"{location.path} {location.host}") & {"public", "ingress", "gateway", "edge", "internet"}:
         points += 5
     return points
 
@@ -123,7 +178,7 @@ def score(classification: str, context: str, location: Location) -> tuple[int, s
 
 def effort_for(base_effort: str, location: Location, classification: str) -> str:
     path = location.path.lower()
-    if path.endswith((".conf", ".cnf")):
+    if path.endswith((".conf", ".cnf", ".cfg")):
         return "S"
     if classification == "quantum-vulnerable" and (location.kind == "host" or location.symbol.startswith("certificate")):
         return "L"
@@ -135,12 +190,15 @@ def recommended_action(asset: Asset) -> str:
         if asset.location_label.startswith("pkg:"):
             return "This is a dependency name. Confirm the service calls it before opening a migration ticket."
         return "This algorithm name has no source line. Confirm where it is used before scheduling a change."
-    keys = (
-        (asset.classification, asset.primitive, asset.context),
-        (asset.classification, asset.primitive, ""),
-        (asset.classification, "", ""),
-    )
-    for key in keys:
+    if asset.classification == "quantum-vulnerable" and asset.material:
+        return _KEY_FILE_ACTION
+    if asset.classification == "quantum-vulnerable" and asset.asset_type == "certificate":
+        return _lookup(asset.classification, "signature", "tls-ingress")
+    return _lookup(asset.classification, asset.primitive, asset.context)
+
+
+def _lookup(classification: str, primitive: str, context: str) -> str:
+    for key in ((classification, primitive, context), (classification, primitive, ""), (classification, "", "")):
         for candidate, sentence in _ACTIONS:
             if candidate == key:
                 return sentence
@@ -149,7 +207,6 @@ def recommended_action(asset: Asset) -> str:
 
 def apply_rank(asset: Asset) -> None:
     asset.risk_score, asset.risk_band = score(asset.classification, asset.context, _location_view(asset))
-    asset.message = _message(asset)
 
 
 def _location_view(asset: Asset) -> Location:
@@ -159,22 +216,3 @@ def _location_view(asset: Asset) -> Location:
         host=asset.location_label if asset.location_kind == "host" else "",
         package=asset.location_label if asset.location_kind == "package" else "",
     )
-
-
-def _message(asset: Asset) -> str:
-    where = asset.location_label
-    if asset.occurrences:
-        first = asset.occurrences[0]
-        if first.line:
-            where = f"{first.path}:{first.line}"
-        elif first.path:
-            where = first.path
-    label = {
-        "quantum-vulnerable": "quantum-vulnerable",
-        "weakened": "classically weakened",
-        "pqc-ready": "PQC-ready",
-        "acceptable": "acceptable",
-        "unspecified": "unspecified",
-    }.get(asset.classification, asset.classification)
-    note = f" {asset.classical_note}" if asset.classical_note else ""
-    return f"{asset.canonical} ({asset.primitive}) is {label} at {where}.{note} {recommended_action(asset)}".strip()

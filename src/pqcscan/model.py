@@ -53,6 +53,8 @@ class RawFinding:
     subject: str = ""
     not_valid_after: str = ""
     not_valid_before: str = ""
+    rule: str = ""
+    material: str = ""
 
 
 @dataclass(frozen=True)
@@ -96,8 +98,21 @@ class Asset:
     not_valid_after: str = ""
     not_valid_before: str = ""
     classical_note: str = ""
-    message: str = ""
     suppressed_notes: list[str] = field(default_factory=list)
+    detail: str = ""
+    material: str = ""
+    baseline_note: str = ""
+    outside_baseline: bool = False
+    hybrid_offered: bool = False
+
+    def lines(self, sources: set[str] | None = None) -> int:
+        """Distinct places this asset was seen, optionally only by the named detectors."""
+        seen = {
+            (occurrence.path, occurrence.line)
+            for occurrence in self.occurrences
+            if sources is None or occurrence.source_tool in sources
+        }
+        return len(seen)
 
 
 @dataclass
@@ -106,6 +121,19 @@ class DetectorStatus:
     state: str
     detail: str
     finding_count: int = 0
+
+
+@dataclass
+class Coverage:
+    """What the local detectors read, and what they had no rules for."""
+
+    languages: dict[str, int] = field(default_factory=dict)
+    uncovered: dict[str, int] = field(default_factory=dict)
+    configs: int = 0
+    key_files: int = 0
+    oversized: int = 0
+    listing: str = "walk"
+    skipped_dirs: list[str] = field(default_factory=list)
 
 
 @dataclass
@@ -118,3 +146,8 @@ class ScanResult:
     explanations: dict[str, str] = field(default_factory=dict)
     baseline_present: bool = False
     exit_code: int = 0
+    mode: str = "source"
+    coverage: Coverage | None = None
+    stale_baseline: list[str] = field(default_factory=list)
+    sarif_prefix: str = ""
+    require_hybrid: bool = False

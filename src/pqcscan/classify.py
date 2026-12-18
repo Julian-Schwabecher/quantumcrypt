@@ -84,7 +84,7 @@ RULES: tuple[Rule, ...] = (
         "key-agree",
         "L",
         "NIST IR 8547 Table 4: elliptic-curve Diffie-Hellman at every approved strength is deprecated after 2030 and disallowed after 2035. X25519 is ECDH on Curve25519.",
-        "X25519 and X448 key agreement.",
+        "X25519 and X448 key agreement, including the Curve25519 and Curve448 names.",
     ),
     Rule(
         "eddsa",
@@ -111,7 +111,7 @@ RULES: tuple[Rule, ...] = (
         "key-agree",
         "L",
         "NIST IR 8547 Table 4: elliptic-curve Diffie-Hellman and MQV (SP 800-56A) are deprecated after 2030 and disallowed after 2035 at every approved strength.",
-        "ECDH, ECMQV, and named curves used as key-agreement groups (secp256r1, P-256, P-384, P-521, prime256v1).",
+        "ECDH, ECMQV, ECIES, and named curves used as key-agreement groups (secp256r1, P-256, P-384, P-521, prime256v1, P-224, brainpool, binary curves).",
     ),
     Rule(
         "rsa",
@@ -156,7 +156,7 @@ RULES: tuple[Rule, ...] = (
         "stream-cipher",
         "S",
         "NIST SP 800-131A disallows RC4. Classical defect, not an IR 8547 public-key finding.",
-        "RC4 and RC2.",
+        "RC4 (also ARC4, ARCFOUR) and RC2.",
     ),
     Rule(
         "md5",
@@ -165,7 +165,7 @@ RULES: tuple[Rule, ...] = (
         "hash",
         "S",
         "NIST SP 800-131A disallows MD5 for digital signatures and hash-only applications. Classical defect.",
-        "MD5.",
+        "MD5, MD4, and MD2.",
     ),
     Rule(
         "sha-1",
@@ -175,6 +175,15 @@ RULES: tuple[Rule, ...] = (
         "S",
         "NIST SP 800-131A disallows SHA-1 for digital signature generation. Classical defect. HMAC-SHA-1 is recorded as a MAC and still weakened.",
         "SHA-1, including HMAC-SHA-1.",
+    ),
+    Rule(
+        "sha-224",
+        "SHA-224",
+        "weakened",
+        "hash",
+        "S",
+        "NIST IR 8547 lists SHA-224 and SHA-512/224 at 112-bit collision strength and points the 112-bit set at SP 800-131A. Classical defect, not an IR 8547 public-key finding.",
+        "SHA-224, SHA-512/224, and SHA3-224.",
     ),
     Rule(
         "aes-128",
@@ -282,9 +291,10 @@ _COMPATIBLE = {
     "DH": {"key-agree"},
     "DSA": {"signature"},
     "3DES": {"block-cipher"},
-    "RC4": {"stream-cipher"},
+    "RC4": {"stream-cipher", "block-cipher"},
     "MD5": {"hash", "mac"},
     "SHA-1": {"hash", "mac"},
+    "SHA-224": {"hash", "mac"},
     "AES-128": {"block-cipher", "ae"},
     "AES-256": {"block-cipher", "ae"},
     "AES": {"block-cipher", "ae"},
@@ -334,28 +344,31 @@ def _select_rule(token: str, key_size: int | None) -> Rule:
         return _BY_ID["x25519"]
     if "ed25519" in token or "ed448" in token or "eddsa" in token:
         return _BY_ID["eddsa"]
-    if "ecdsa" in token:
+    if "curve25519" in token or "curve448" in token:
+        return _BY_ID["x25519"]
+    if "ecdsa" in token or token == "es256k":
         return _BY_ID["ecdsa"]
-    if "ecdh" in token or "ecmqv" in token or any(
-        part in token for part in ("secp", "prime256", "p256", "p384", "p521", "brainpool")
-    ):
+    if "ecdh" in token or "ecmqv" in token or "ecies" in token:
         return _BY_ID["ecdh"]
-    if token in {"ec", "ecc", "elliptic"} or "ecpublickey" in token:
-        return _BY_ID["ecdh"]
-    if "rsa" in token or "rsassa" in token or "pkcs1" in token:
+    # RSA is tested before curve names: "RSA-OAEP-256" contains "p256".
+    if "rsa" in token or _names_pkcs1(token):
         return _BY_ID["rsa"]
-    if "diffiehellman" in token or "ffdh" in token or token in {"dh", "dhe"} or token.startswith("dhe"):
+    if _EC_CURVE.search(token) or token in {"ec", "ecc", "elliptic"} or "ecpublickey" in token:
+        return _BY_ID["ecdh"]
+    if _is_finite_field_dh(token):
         return _BY_ID["dh"]
     if "dsa" in token:
         return _BY_ID["dsa"]
-    if any(part in token for part in ("3des", "tripledes", "desede")) or token == "des":
+    if any(part in token for part in ("3des", "tripledes", "desede", "tdea")) or token.startswith("des"):
         return _BY_ID["triple-des"]
-    if "rc4" in token or "rc2" in token:
+    if any(part in token for part in ("rc4", "rc2", "arc4", "arcfour")):
         return _BY_ID["rc4"]
-    if "md5" in token:
+    if any(part in token for part in ("md5", "md4", "md2")):
         return _BY_ID["md5"]
-    if "sha1" in token:
+    if "sha1" in token or token == "sha":
         return _BY_ID["sha-1"]
+    if "sha224" in token or "sha512224" in token or "sha3224" in token:
+        return _BY_ID["sha-224"]
     if "chacha" in token or "salsa20" in token:
         return _BY_ID["chacha20"]
     if token in {"hs256", "hs384", "hs512"} or (
@@ -372,11 +385,47 @@ def _select_rule(token: str, key_size: int | None) -> Rule:
             return _BY_ID["aes-unspecified"]
     if any(part in token for part in ("sha256", "sha384", "sha512", "sha3", "shake128", "shake256")):
         return _BY_ID["sha-2"]
-    if token in {"tls10", "tls11", "sslv2", "sslv3", "sslv30"} or token in {"ssl30", "tls1"}:
-        return _BY_ID["tls-legacy"]
-    if token in {"tls12", "tls13"}:
-        return _BY_ID["tls-modern"]
+    version = _TLS_VERSIONS.get(token)
+    if version:
+        return _BY_ID["tls-legacy" if version[1] else "tls-modern"]
     raise KeyError(token)
+
+
+# Named curves. The class is the same for every one of them; the name is kept
+# so the Canadian size step (P-224 and binary curves by the end of 2030) is visible.
+_EC_CURVE = re.compile(
+    r"sec[pt]\d{3}|prime\d{3}|nist[pkb]\d{3}|brainpool|c2[pt]nb\d|p(192|224|256|384|521)"
+)
+
+# token -> (label, legacy)
+_TLS_VERSIONS = {
+    "ssl2": ("SSL 2.0", True),
+    "sslv2": ("SSL 2.0", True),
+    "ssl20": ("SSL 2.0", True),
+    "sslv20": ("SSL 2.0", True),
+    "ssl3": ("SSL 3.0", True),
+    "sslv3": ("SSL 3.0", True),
+    "ssl30": ("SSL 3.0", True),
+    "sslv30": ("SSL 3.0", True),
+    "tls1": ("TLS 1.0", True),
+    "tls10": ("TLS 1.0", True),
+    "tlsv1": ("TLS 1.0", True),
+    "tlsv10": ("TLS 1.0", True),
+    "tls11": ("TLS 1.1", True),
+    "tlsv11": ("TLS 1.1", True),
+    "tls12": ("TLS 1.2", False),
+    "tlsv12": ("TLS 1.2", False),
+    "tls13": ("TLS 1.3", False),
+    "tlsv13": ("TLS 1.3", False),
+    # Spellings from standard libraries: Python ssl, Go crypto/tls, and .NET SslProtocols.
+    "protocolsslv2": ("SSL 2.0", True),
+    "protocolsslv3": ("SSL 3.0", True),
+    "protocoltlsv1": ("TLS 1.0", True),
+    "protocoltlsv11": ("TLS 1.1", True),
+    "versionssl30": ("SSL 3.0", True),
+    "versiontls10": ("TLS 1.0", True),
+    "versiontls11": ("TLS 1.1", True),
+}
 
 
 def _aes_bits(token: str, key_size: int | None) -> int | None:
@@ -399,18 +448,35 @@ def _hash_and_rsa(token: str) -> bool:
     return "rsa" in token and any(part in token for part in ("sha1", "sha256", "sha384", "sha512", "md5"))
 
 
+def _rsa_encrypts(token: str) -> bool:
+    """OAEP, RSAES, and a JCA "RSA/ECB/..." transformation are encryption, whatever hash they name."""
+    return "oaep" in token or "rsaes" in token or token.startswith("rsaecb") or token.startswith("rsanone")
+
+
+def _rsa_signs(token: str) -> bool:
+    return (
+        "withrsa" in token
+        or "pss" in token
+        or "rsassa" in token
+        or _jwt_rsa(token)
+        or _hash_and_rsa(token)
+    )
+
+
 def _primitive(rule: Rule, token: str, hint: str, mode: str) -> str:
     primitive = rule.primitive
     if rule.canonical in {"AES-128", "AES-256", "AES"} and (mode == "gcm" or "gcm" in token or hint == "ae"):
         primitive = "ae"
-    if rule.rule_id == "sha-1" and ("hmac" in token or hint == "mac"):
+    if rule.rule_id in {"sha-1", "md5", "sha-224"} and ("hmac" in token or hint == "mac"):
         primitive = "mac"
-    forced_signature = rule.rule_id == "rsa" and (
-        "withrsa" in token or _jwt_rsa(token) or _hash_and_rsa(token)
-    )
-    if forced_signature or (rule.rule_id == "rsa" and hint == "signature"):
+    if rule.rule_id == "rc4" and "rc2" in token:
+        primitive = "block-cipher"
+    forced_encryption = rule.rule_id == "rsa" and _rsa_encrypts(token)
+    forced_signature = rule.rule_id == "rsa" and not forced_encryption and _rsa_signs(token)
+    if forced_signature or (rule.rule_id == "rsa" and hint == "signature" and not forced_encryption):
         primitive = "signature"
-    if not forced_signature and hint in PRIMITIVES and hint in _COMPATIBLE.get(rule.canonical, set()):
+    forced = forced_signature or forced_encryption
+    if not forced and hint in PRIMITIVES and hint in _COMPATIBLE.get(rule.canonical, set()):
         if not (rule.canonical.startswith("AES") and primitive == "ae" and hint == "block-cipher"):
             primitive = hint
         if rule.canonical.startswith("AES") and hint == "ae":
@@ -450,16 +516,21 @@ def _parameter_and_oid(rule: Rule, token: str, key_size: int | None) -> tuple[st
             size = found
         if size:
             parameter = str(size)
-        oid = "1.2.840.113549.1.1.11" if "sha256" in token else "1.2.840.113549.1.1.1"
+        oid = _rsa_oid(token)
     elif rule.rule_id == "ecdsa":
-        oid = "1.2.840.10045.4.3.2"
+        oid = _ecdsa_oid(token)
         parameter = _curve_name(token) or (str(size) if size else "")
     elif rule.rule_id == "eddsa":
-        oid = "1.3.101.112" if "ed25519" in token or token == "eddsa" else "1.3.101.113"
-        parameter = "Ed25519" if oid.endswith("112") else "Ed448"
+        # A bare "EdDSA" does not say which curve. Nothing is guessed.
+        if "448" in token:
+            oid, parameter = "1.3.101.113", "Ed448"
+        elif "25519" in token:
+            oid, parameter = "1.3.101.112", "Ed25519"
     elif rule.rule_id == "x25519":
-        oid = "1.3.101.110" if "x448" not in token else "1.3.101.111"
-        parameter = "X25519" if "x448" not in token else "X448"
+        if "448" in token:
+            oid, parameter = "1.3.101.111", "X448"
+        else:
+            oid, parameter = "1.3.101.110", "X25519"
     elif rule.rule_id == "ecdh":
         oid = "1.2.840.10045.2.1"
         parameter = _curve_name(token)
@@ -475,17 +546,11 @@ def _parameter_and_oid(rule: Rule, token: str, key_size: int | None) -> tuple[st
     elif rule.rule_id == "sha-1":
         oid = "1.3.14.3.2.26"
     elif rule.rule_id == "md5":
-        oid = "1.2.840.113549.2.5"
+        oid = "1.2.840.113549.2.4" if "md4" in token else "1.2.840.113549.2.2" if "md2" in token else "1.2.840.113549.2.5"
     elif rule.rule_id == "sha-2":
-        if "sha384" in token:
-            oid = "2.16.840.1.101.3.4.2.2"
-            parameter = "384"
-        elif "sha512" in token:
-            oid = "2.16.840.1.101.3.4.2.3"
-            parameter = "512"
-        else:
-            oid = "2.16.840.1.101.3.4.2.1"
-            parameter = "256"
+        _name, parameter, oid = _sha_variant(token)
+    elif rule.rule_id == "sha-224":
+        parameter = "224"
     elif rule.rule_id == "aes-128":
         oid = "2.16.840.1.101.3.4.1.6" if "gcm" in token else "2.16.840.1.101.3.4.1.2"
         parameter = "128"
@@ -496,9 +561,10 @@ def _parameter_and_oid(rule: Rule, token: str, key_size: int | None) -> tuple[st
         size = bits
         oid = "2.16.840.1.101.3.4.1.46" if bits == 256 and "gcm" in token else None
     elif rule.rule_id == "triple-des":
-        oid = "1.2.840.113549.3.7"
+        # des-ede3-cbc. Single DES gets no OID from this table.
+        oid = "1.2.840.113549.3.7" if _canonical_name(rule, token, "") == "3DES" else None
     elif rule.rule_id in {"tls-legacy", "tls-modern"}:
-        parameter = _tls_version(token)
+        parameter = _TLS_VERSIONS[token][0].split(" ", 1)[1]
     if rule.rule_id == "hmac-sha2":
         if token.endswith("384"):
             parameter = "384"
@@ -509,6 +575,84 @@ def _parameter_and_oid(rule: Rule, token: str, key_size: int | None) -> tuple[st
     return parameter, oid, size
 
 
+_RSA_SIGNATURE_OIDS = (
+    ("pss", "1.2.840.113549.1.1.10"),
+    ("sha256", "1.2.840.113549.1.1.11"),
+    ("sha384", "1.2.840.113549.1.1.12"),
+    ("sha512", "1.2.840.113549.1.1.13"),
+    ("sha1", "1.2.840.113549.1.1.5"),
+    ("md5", "1.2.840.113549.1.1.4"),
+)
+_ECDSA_OIDS = (
+    ("sha256", "1.2.840.10045.4.3.2"),
+    ("sha384", "1.2.840.10045.4.3.3"),
+    ("sha512", "1.2.840.10045.4.3.4"),
+    ("sha1", "1.2.840.10045.4.1"),
+)
+_JOSE_HASH = {"256": "sha256", "384": "sha384", "512": "sha512"}
+# needle, recorded name, parameter set (digest or security bits), OID
+_SHA_VARIANTS = (
+    ("sha3256", "SHA3-256", "256", "2.16.840.1.101.3.4.2.8"),
+    ("sha3384", "SHA3-384", "384", "2.16.840.1.101.3.4.2.9"),
+    ("sha3512", "SHA3-512", "512", "2.16.840.1.101.3.4.2.10"),
+    ("shake128", "SHAKE128", "128", "2.16.840.1.101.3.4.2.11"),
+    ("shake256", "SHAKE256", "256", "2.16.840.1.101.3.4.2.12"),
+    ("sha512256", "SHA-512/256", "256", "2.16.840.1.101.3.4.2.6"),
+    ("sha384", "SHA-384", "384", "2.16.840.1.101.3.4.2.2"),
+    ("sha512", "SHA-512", "512", "2.16.840.1.101.3.4.2.3"),
+    ("sha256", "SHA-256", "256", "2.16.840.1.101.3.4.2.1"),
+)
+
+
+def _jose_hash(token: str) -> str:
+    """RS256, PS384, ES512: the digits name the hash."""
+    if len(token) == 5 and token[:2] in {"rs", "ps", "es"} and token[2:] in _JOSE_HASH:
+        return _JOSE_HASH[token[2:]]
+    return ""
+
+
+def _rsa_oid(token: str) -> str:
+    """The signature OID when the name carries the hash. Otherwise the key OID."""
+    if token[:2] == "ps" and _jose_hash(token):
+        return "1.2.840.113549.1.1.10"
+    named = token + _jose_hash(token)
+    if "oaep" in token:
+        return "1.2.840.113549.1.1.7"
+    for needle, oid in _RSA_SIGNATURE_OIDS:
+        if needle in named:
+            return oid
+    return "1.2.840.113549.1.1.1"
+
+
+def _ecdsa_oid(token: str) -> str | None:
+    """ecdsa-with-SHA2 needs the hash. A bare ECDSA name gets no OID."""
+    named = token + _jose_hash(token)
+    for needle, oid in _ECDSA_OIDS:
+        if needle in named:
+            return oid
+    return None
+
+
+def _sha_variant(token: str) -> tuple[str, str, str | None]:
+    for needle, name, parameter, oid in _SHA_VARIANTS:
+        if needle in token:
+            return name, parameter, oid
+    if "sha3" in token:
+        return "SHA-3", "", None
+    return "SHA-2", "", None
+
+
+def _names_pkcs1(token: str) -> bool:
+    return re.search(r"pkcs1(?!\d)", token) is not None
+
+
+def _is_finite_field_dh(token: str) -> bool:
+    if "diffiehellman" in token or "ffdh" in token or token in {"dh", "dhe"} or token.startswith("dhe"):
+        return True
+    sized = _trailing_size(token)
+    return sized is not None and (token.startswith("dh") or token.startswith("modp"))
+
+
 def _trailing_size(token: str) -> int | None:
     match = re.search(r"(1024|1536|2048|3072|4096|8192)$", token)
     if match:
@@ -516,30 +660,35 @@ def _trailing_size(token: str) -> int | None:
     return None
 
 
+_BRAINPOOL = re.compile(r"brainpoolp(160|192|224|256|320|384|512)(r1|t1)")
+_SEC_CURVE = re.compile(r"sec[pt]\d{3}[rk]\d")
+
+
 def _curve_name(token: str) -> str:
-    if "p521" in token or "secp521" in token:
+    brainpool = _BRAINPOOL.search(token)
+    if brainpool:
+        return f"brainpoolP{brainpool.group(1)}{brainpool.group(2)}"
+    if "secp256k1" in token or "p256k1" in token or token == "es256k":
+        return "secp256k1"
+    if token == "es512" or "p521" in token or "secp521" in token:
         return "secp521r1"
-    if "p384" in token or "secp384" in token:
+    if token == "es384" or "p384" in token or "secp384" in token:
         return "secp384r1"
-    if "p256" in token or "secp256" in token or "prime256" in token:
+    if token == "es256" or "p256" in token or "secp256" in token or "prime256" in token:
         return "secp256r1"
-    if "x25519" in token:
+    if "p224" in token or "secp224r1" in token:
+        return "secp224r1"
+    if "p192" in token or "prime192" in token or "secp192r1" in token:
+        return "secp192r1"
+    named = _SEC_CURVE.search(token)
+    if named:
+        # sect283k1, secp160r1, and the rest keep the name they were given.
+        return named.group(0)
+    if "448" in token and ("x448" in token or "curve448" in token):
+        return "X448"
+    if "x25519" in token or "curve25519" in token:
         return "X25519"
     return ""
-
-
-def _tls_version(token: str) -> str:
-    return {
-        "tls10": "1.0",
-        "tls11": "1.1",
-        "tls12": "1.2",
-        "tls13": "1.3",
-        "sslv2": "sslv2",
-        "sslv3": "sslv3",
-        "sslv30": "sslv3",
-        "ssl30": "sslv3",
-        "tls1": "1.0",
-    }.get(token, "")
 
 
 def _canonical_name(rule: Rule, token: str, parameter: str) -> str:
@@ -554,10 +703,19 @@ def _canonical_name(rule: Rule, token: str, parameter: str) -> str:
     if rule.rule_id == "hmac-sha2":
         return f"HMAC-SHA-{parameter}" if parameter else "HMAC-SHA-256"
     if rule.rule_id in {"tls-legacy", "tls-modern"}:
-        version = parameter or "unknown"
-        return f"TLS {version}" if version.startswith("1.") else version.upper()
+        return _TLS_VERSIONS[token][0]
     if rule.rule_id == "aes-256" and parameter == "192":
         return "AES-192"
+    if rule.rule_id == "x25519" and parameter == "X448":
+        return "X448"
+    if rule.rule_id == "sha-2":
+        return _sha_variant(token)[0]
+    if rule.rule_id == "rc4" and "rc2" in token:
+        return "RC2"
+    if rule.rule_id == "md5":
+        return "MD4" if "md4" in token else "MD2" if "md2" in token else "MD5"
+    if rule.rule_id == "triple-des":
+        return "3DES" if any(part in token for part in ("3des", "tripledes", "desede", "tdea")) else "DES"
     return rule.canonical
 
 
@@ -569,6 +727,7 @@ def _hybrid_name(token: str) -> str:
         ("secp384r1mlkem1024", "SecP384r1MLKEM1024"),
         ("p384mlkem1024", "SecP384r1MLKEM1024"),
         ("curvesm2mlkem768", "curveSM2MLKEM768"),
+        ("x25519kyber768", "X25519Kyber768"),
     )
     for needle, name in known:
         if needle in token:
@@ -577,17 +736,20 @@ def _hybrid_name(token: str) -> str:
 
 
 def _curve(rule: Rule, token: str, explicit: str, parameter: str) -> str:
+    if rule.rule_id not in {"ecdsa", "ecdh", "x25519", "eddsa"}:
+        return ""
     if explicit:
-        return explicit
-    if rule.rule_id in {"ecdsa", "ecdh", "x25519", "eddsa"}:
-        named = _curve_name(token) or parameter
-        if named in {"Ed25519", "Ed448", "X25519", "X448", "secp256r1", "secp384r1", "secp521r1"}:
-            return named
-        return _curve_name(token)
-    return ""
+        return _curve_name(normalize_token(explicit)) or explicit
+    return _curve_name(token) or (parameter if parameter in {"Ed25519", "Ed448"} else "")
 
 
-def _mode(token: str, explicit: str) -> str:
+_SYMMETRIC = {"aes-128", "aes-256", "aes-unspecified", "triple-des", "rc4", "chacha20"}
+
+
+def _mode(rule: Rule | None, token: str, explicit: str) -> str:
+    """A block-cipher mode. "RSA/ECB/OAEPPadding" is not an ECB cipher."""
+    if rule is not None and rule.rule_id not in _SYMMETRIC:
+        return ""
     if explicit in {"cbc", "ecb", "ccm", "gcm", "cfb", "ofb", "ctr"}:
         return explicit
     for name in ("gcm", "ccm", "cbc", "ecb", "cfb", "ofb", "ctr"):
@@ -628,14 +790,17 @@ def classify(
             source="No classification rule matched this algorithm name.",
             parameter_set="",
             curve=curve,
-            mode=_mode(token, mode),
+            mode=_mode(None, token, mode),
             classical_note="",
             observed=observed,
         )
     parameter, oid, size = _parameter_and_oid(rule, token, key_size)
-    chosen_mode = _mode(token, mode)
+    chosen_mode = _mode(rule, token, mode)
     primitive = _primitive(rule, token, primitive_hint, chosen_mode)
     canonical = _canonical_name(rule, token, parameter)
+    chosen_curve = _curve(rule, token, curve, parameter)
+    if rule.rule_id in {"ecdsa", "ecdh"} and chosen_curve and not parameter:
+        parameter = chosen_curve
     return Verdict(
         rule_id=rule.rule_id,
         canonical=canonical,
@@ -645,7 +810,7 @@ def classify(
         effort=rule.effort,
         source=rule.source,
         parameter_set=parameter,
-        curve=_curve(rule, token, curve, parameter),
+        curve=chosen_curve,
         mode=chosen_mode,
         classical_note=_classical_note(rule, size),
         observed=observed,

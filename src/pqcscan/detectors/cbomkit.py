@@ -2,8 +2,10 @@
 
 sonar-cryptography 1.7.0 is a SonarQube plugin, and cbomkit 2.3.0 is a service
 with a UI. Neither is started by a default scan. Setting PQCSCAN_CBOMKIT=theia
-runs cbomkit-theia 1.1.x against the tree for certificates, keys, and OpenSSL
-config. The secrets plugin is not enabled.
+runs cbomkit-theia 1.2 against the tree for certificates, OpenSSL config, and
+java.security. The secrets plugin is not enabled. Theia 1.2 has no `keys`
+plugin and refuses a list that names one; key files are read by the built-in
+`keys` detector instead. Theia writes CycloneDX 1.7, which is read the same way.
 """
 
 from __future__ import annotations
@@ -13,12 +15,12 @@ import os
 import shutil
 from pathlib import Path
 
-from pqcscan.detectors import run_command
+from pqcscan.detectors import detector_timeout, run_command
 from pqcscan.detectors.cyclonedx import findings_from_bom
 from pqcscan.model import DetectorStatus, RawFinding
 
 
-def scan(root: Path, timeout: int = 180) -> tuple[list[RawFinding], DetectorStatus]:
+def scan(root: Path, timeout: int | None = None) -> tuple[list[RawFinding], DetectorStatus]:
     mode = os.environ.get("PQCSCAN_CBOMKIT", "").strip().lower()
     if mode != "theia":
         return [], DetectorStatus(
@@ -35,17 +37,17 @@ def scan(root: Path, timeout: int = 180) -> tuple[list[RawFinding], DetectorStat
             executable,
             "dir",
             "-p",
-            "certificates,keys,opensslconf,javasecurity",
+            "certificates,opensslconf,javasecurity",
             str(root),
         ],
         root,
-        timeout,
+        timeout if timeout is not None else detector_timeout(),
     )
     payload = _json_object(stdout)
     if payload is None:
         tail = " ".join((stderr or stdout).strip().splitlines()[-4:])[:400]
         return [], DetectorStatus("cbomkit", "error", f"exit {code}: {tail or 'no CBOM on stdout'}")
-    findings = findings_from_bom(payload, "cbomkit-theia")
+    findings = findings_from_bom(payload, "cbomkit")
     return findings, DetectorStatus("cbomkit", "ok", "cbomkit-theia dir, secrets plugin off", len(findings))
 
 

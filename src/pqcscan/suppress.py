@@ -2,15 +2,24 @@
 
 An inline ignore drops a finding. A baseline entry keeps the finding visible and
 removes it from the "new" set that fails CI. Both require a reason.
+
+The baseline also records how many places each finding was seen in and which
+detectors ran. That is what lets a later scan tell a second RSA call in an
+already-listed file from the first one, and tell a new use from a use that only
+a detector missing at baseline time can see.
 """
 
 from __future__ import annotations
 
 import json
 import re
+from dataclasses import dataclass, field
 from pathlib import Path
 
 from pqcscan.model import Location
+
+BASELINE_NAME = ".pqcscan-baseline.json"
+BASELINE_VERSION = 2
 
 _DIRECTIVE = re.compile(r"pqcscan:\s*ignore(-next-line)?\b", re.IGNORECASE)
 _REASON = re.compile(
@@ -24,6 +33,22 @@ class InlineDecision:
         self.suppressed = suppressed
         self.reason = reason
         self.malformed = malformed
+
+
+@dataclass
+class Baseline:
+    present: bool = False
+    entries: list[dict] = field(default_factory=list)
+    warnings: list[str] = field(default_factory=list)
+    # None when the file does not say. A version 1 file never does.
+    detectors: set[str] | None = None
+    written_by: str = ""
+
+    def entry(self, bom_ref: str) -> dict | None:
+        for entry in self.entries:
+            if entry["id"] == bom_ref:
+                return entry
+        return None
 
 
 def parse_directive(text: str) -> tuple[str, str]:
@@ -69,54 +94,62 @@ def inline_decision(root: Path, location: Location, cache: dict[Path, list[str]]
     return InlineDecision(False, "", False)
 
 
-def load_baseline(path: Path | None) -> tuple[bool, list[dict[str, str]], list[str]]:
-    """Return (file exists, valid entries, warnings)."""
+def read_baseline(path: Path | None) -> Baseline:
     if path is None or not path.exists():
-        return False, [], []
-    warnings: list[str] = []
+        return Baseline()
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         raise ValueError(f"Baseline {path} is not valid JSON: {exc}") from exc
+    if not isinstance(payload, dict):
+        raise ValueError(f"Baseline {path} must be a JSON object.")
     entries = payload.get("suppressions", [])
     if not isinstance(entries, list):
         raise ValueError(f"Baseline {path} field 'suppressions' must be a list.")
-    valid: list[dict[str, str]] = []
+    baseline = Baseline(present=True, written_by=str(payload.get("generated_by") or "").strip())
+    detectors = payload.get("detectors")
+    if isinstance(detectors, list):
+        baseline.detectors = {str(item) for item in detectors}
     for index, entry in enumerate(entries, start=1):
         if not isinstance(entry, dict):
-            warnings.append(f"Baseline entry {index} is not an object; ignored.")
+            baseline.warnings.append(f"Baseline entry {index} is not an object; ignored.")
             continue
         reason = str(entry.get("reason", "")).strip()
         identifier = str(entry.get("id", "")).strip()
         if not reason or not identifier:
-            warnings.append(f"Baseline entry {index} needs both id and reason; it does not acknowledge anything.")
+            baseline.warnings.append(
+                f"Baseline entry {index} needs both id and reason; it does not acknowledge anything."
+            )
             continue
-        valid.append(
+        count = entry.get("occurrences")
+        baseline.entries.append(
             {
                 "id": identifier,
                 "reason": reason,
                 "algorithm": str(entry.get("algorithm", "")).strip(),
+                "primitive": str(entry.get("primitive", "")).strip(),
                 "location": str(entry.get("location", "")).strip(),
+                # None means the entry does not limit how many places the finding is seen in.
+                "occurrences": count if isinstance(count, int) and not isinstance(count, bool) and count > 0 else None,
             }
         )
-    return True, valid, warnings
+    return baseline
 
 
-def acknowledgement(entries: list[dict[str, str]], bom_ref: str, canonical: str, location_label: str) -> str:
-    for entry in entries:
-        if entry["id"] == bom_ref:
-            return entry["reason"]
-        if entry["algorithm"] and entry["algorithm"] != canonical:
-            continue
-        if entry["location"] and entry["location"] in location_label and entry["id"] == bom_ref:
-            return entry["reason"]
-    for entry in entries:
-        if entry["algorithm"] == canonical and entry["location"] and entry["location"] in location_label:
-            return entry["reason"]
-    return ""
+def load_baseline(path: Path | None) -> tuple[bool, list[dict], list[str]]:
+    """Return (file exists, valid entries, warnings)."""
+    baseline = read_baseline(path)
+    return baseline.present, baseline.entries, baseline.warnings
 
 
-def dump_baseline(entries: list[dict[str, str]]) -> str:
-    entries = sorted(entries, key=lambda item: (item["id"], item["location"]))
-    payload = {"version": 1, "suppressions": entries}
+def dump_baseline(entries: list[dict], *, detectors: list[str] | None = None, written_by: str = "") -> str:
+    rows = []
+    for item in sorted(entries, key=lambda item: (item["id"], item.get("location", ""))):
+        row = {key: value for key, value in item.items() if value not in (None, "")}
+        rows.append(row)
+    payload: dict = {"version": BASELINE_VERSION, "suppressions": rows}
+    if detectors is not None:
+        payload["detectors"] = sorted(detectors)
+    if written_by:
+        payload["generated_by"] = written_by
     return json.dumps(payload, indent=2, sort_keys=True) + "\n"

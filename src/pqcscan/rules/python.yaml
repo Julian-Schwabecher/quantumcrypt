@@ -2,24 +2,44 @@ rules:
   - id: python-rsa-generate
     languages: [python]
     severity: ERROR
-    message: RSA key generation is quantum-vulnerable under NIST IR 8547.
+    message: RSA key generation is quantum-vulnerable under NIST IR 8547. bits=<$BITS>
     metadata:
       algorithm: RSA
       primitive: pke
       confidence: high
     pattern-either:
-      - pattern: rsa.generate_private_key(...)
-      - pattern: generate_private_key(public_exponent=$E, ...)
+      - pattern: rsa.generate_private_key(..., key_size=$BITS, ...)
+      - pattern: rsa.generate_private_key($E, $BITS, ...)
+      - patterns:
+          - pattern-either:
+              - pattern: rsa.generate_private_key(...)
+              - pattern: generate_private_key(public_exponent=$E, ...)
+          - pattern-not: rsa.generate_private_key(..., key_size=$BITS, ...)
+          - pattern-not: rsa.generate_private_key($E, $BITS, ...)
 
   - id: python-ec-generate
     languages: [python]
     severity: ERROR
-    message: Elliptic-curve key generation is quantum-vulnerable under NIST IR 8547.
+    message: Elliptic-curve key generation is quantum-vulnerable under NIST IR 8547. curve=<$CURVE>
     metadata:
       algorithm: EC
       primitive: key-agree
       confidence: high
-    pattern: ec.generate_private_key(...)
+    pattern-either:
+      - pattern: ec.generate_private_key(ec.$CURVE(), ...)
+      - patterns:
+          - pattern: ec.generate_private_key(...)
+          - pattern-not: ec.generate_private_key(ec.$CURVE(), ...)
+
+  - id: python-ecdh-exchange
+    languages: [python]
+    severity: ERROR
+    message: ECDH key agreement is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: ECDH
+      primitive: key-agree
+      confidence: high
+    pattern: ec.ECDH()
 
   - id: python-ed25519-generate
     languages: [python]
@@ -32,6 +52,19 @@ rules:
     pattern-either:
       - pattern: ed25519.Ed25519PrivateKey.generate()
       - pattern: Ed25519PrivateKey.generate()
+      - pattern: Ed25519PrivateKey.from_private_bytes(...)
+
+  - id: python-ed448-generate
+    languages: [python]
+    severity: ERROR
+    message: Ed448 is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: Ed448
+      primitive: signature
+      confidence: high
+    pattern-either:
+      - pattern: ed448.Ed448PrivateKey.generate()
+      - pattern: Ed448PrivateKey.generate()
 
   - id: python-x25519-generate
     languages: [python]
@@ -45,15 +78,97 @@ rules:
       - pattern: x25519.X25519PrivateKey.generate()
       - pattern: X25519PrivateKey.generate()
 
+  - id: python-x448-generate
+    languages: [python]
+    severity: ERROR
+    message: X448 key agreement is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: X448
+      primitive: key-agree
+      confidence: high
+    pattern-either:
+      - pattern: x448.X448PrivateKey.generate()
+      - pattern: X448PrivateKey.generate()
+
   - id: python-dh-parameters
     languages: [python]
     severity: ERROR
-    message: Finite-field Diffie-Hellman is quantum-vulnerable under NIST IR 8547.
+    message: Finite-field Diffie-Hellman is quantum-vulnerable under NIST IR 8547. bits=<$BITS>
     metadata:
       algorithm: DH
       primitive: key-agree
       confidence: high
-    pattern: dh.generate_parameters(...)
+    pattern-either:
+      - pattern: dh.generate_parameters(..., key_size=$BITS, ...)
+      - pattern: dh.generate_parameters($G, $BITS, ...)
+      - patterns:
+          - pattern: dh.generate_parameters(...)
+          - pattern-not: dh.generate_parameters(..., key_size=$BITS, ...)
+          - pattern-not: dh.generate_parameters($G, $BITS, ...)
+
+  - id: python-dsa-generate
+    languages: [python]
+    severity: ERROR
+    message: DSA is quantum-vulnerable under NIST IR 8547. bits=<$BITS>
+    metadata:
+      algorithm: DSA
+      primitive: signature
+      confidence: high
+    pattern-either:
+      - pattern: dsa.generate_private_key(..., key_size=$BITS, ...)
+      - pattern: dsa.generate_parameters(..., key_size=$BITS, ...)
+      - patterns:
+          - pattern-either:
+              - pattern: dsa.generate_private_key(...)
+              - pattern: dsa.generate_parameters(...)
+          - pattern-not: dsa.generate_private_key(..., key_size=$BITS, ...)
+          - pattern-not: dsa.generate_parameters(..., key_size=$BITS, ...)
+
+  - id: python-pycryptodome-rsa
+    languages: [python]
+    severity: ERROR
+    message: RSA key generation is quantum-vulnerable under NIST IR 8547. bits=<$BITS>
+    metadata:
+      algorithm: RSA
+      primitive: pke
+      confidence: high
+    pattern: RSA.generate($BITS, ...)
+
+  - id: python-pycryptodome-ecc
+    languages: [python]
+    severity: ERROR
+    message: Elliptic-curve key generation is quantum-vulnerable under NIST IR 8547. curve=<$CURVE>
+    metadata:
+      algorithm: EC
+      primitive: key-agree
+      confidence: high
+    pattern-either:
+      - pattern: ECC.generate(..., curve="$CURVE", ...)
+      - patterns:
+          - pattern: ECC.generate(...)
+          - pattern-not: ECC.generate(..., curve="$CURVE", ...)
+
+  - id: python-pycryptodome-dsa
+    languages: [python]
+    severity: ERROR
+    message: DSA is quantum-vulnerable under NIST IR 8547. bits=<$BITS>
+    metadata:
+      algorithm: DSA
+      primitive: signature
+      confidence: high
+    pattern: DSA.generate($BITS, ...)
+
+  - id: python-rsa-oaep
+    languages: [python]
+    severity: ERROR
+    message: RSA-OAEP is RSA encryption or key transport and is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA-OAEP
+      primitive: pke
+      confidence: high
+    pattern-either:
+      - pattern: padding.OAEP(...)
+      - pattern: PKCS1_OAEP.new(...)
 
   - id: python-sha1
     languages: [python]
@@ -66,6 +181,7 @@ rules:
     pattern-either:
       - pattern: hashes.SHA1()
       - pattern: hashlib.sha1(...)
+      - pattern: hashlib.new("sha1", ...)
 
   - id: python-md5
     languages: [python]
@@ -78,6 +194,7 @@ rules:
     pattern-either:
       - pattern: hashes.MD5()
       - pattern: hashlib.md5(...)
+      - pattern: hashlib.new("md5", ...)
 
   - id: python-tripledes
     languages: [python]
@@ -87,7 +204,21 @@ rules:
       algorithm: 3DES
       primitive: block-cipher
       confidence: high
-    pattern: algorithms.TripleDES(...)
+    pattern-either:
+      - pattern: algorithms.TripleDES(...)
+      - pattern: DES3.new(...)
+
+  - id: python-arc4
+    languages: [python]
+    severity: WARNING
+    message: RC4 is a classical weakness (NIST SP 800-131A).
+    metadata:
+      algorithm: RC4
+      primitive: stream-cipher
+      confidence: high
+    pattern-either:
+      - pattern: algorithms.ARC4(...)
+      - pattern: ARC4.new(...)
 
   - id: python-aes-128
     languages: [python]
@@ -122,38 +253,21 @@ rules:
       - pattern-not: algorithms.AES(os.urandom(16))
       - pattern-not: algorithms.AES(os.urandom(32))
 
-  - id: python-jwt-rsa
+  - id: python-jwt-algorithm
     languages: [python]
     severity: ERROR
-    message: This JWT algorithm is an RSA signature and is quantum-vulnerable under NIST IR 8547.
+    message: This JWT algorithm is a quantum-vulnerable signature under NIST IR 8547. alg=<$ALG>
     metadata:
-      algorithm: RSA
       primitive: signature
       confidence: high
       context: auth-signing
     patterns:
       - pattern-either:
-          - pattern: jwt.encode(..., algorithm=$ALG)
-          - pattern: jwt.decode(..., algorithms=[$ALG])
-          - pattern: jwt.decode(..., algorithms=[..., $ALG, ...])
+          - pattern: $J.encode(..., algorithm="$ALG", ...)
+          - pattern: $J.decode(..., algorithms=[..., "$ALG", ...], ...)
       - metavariable-regex:
           metavariable: $ALG
-          regex: ^"?(RS|PS)(256|384|512)"?$
-
-  - id: python-jwt-ecdsa
-    languages: [python]
-    severity: ERROR
-    message: This JWT algorithm is an ECDSA signature and is quantum-vulnerable under NIST IR 8547.
-    metadata:
-      algorithm: ECDSA
-      primitive: signature
-      confidence: high
-      context: auth-signing
-    patterns:
-      - pattern: jwt.encode(..., algorithm=$ALG)
-      - metavariable-regex:
-          metavariable: $ALG
-          regex: ^"?(ES)(256|384|512)"?$
+          regex: ^((RS|PS|ES)(256|384|512)|ES256K|EdDSA)$
 
   - id: python-mlkem
     languages: [python]
@@ -174,6 +288,20 @@ rules:
       primitive: signature
       confidence: high
     pattern: mldsa.sign(...)
+
+  - id: python-oqs
+    languages: [python]
+    severity: INFO
+    message: A post-quantum algorithm named through liboqs. The name decides the class. alg=<$ALG>
+    metadata:
+      confidence: high
+    patterns:
+      - pattern-either:
+          - pattern: oqs.KeyEncapsulation("$ALG", ...)
+          - pattern: oqs.Signature("$ALG", ...)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^(ML-KEM|Kyber|ML-DSA|Dilithium|SLH-DSA|SPHINCS).*
 
   - id: python-rsa-pkcs1
     languages: [python]
@@ -206,4 +334,22 @@ rules:
       primitive: signature
       confidence: high
       context: auth-signing
-    pattern: ECDSA(...)
+    pattern-either:
+      - pattern: ECDSA(...)
+      - pattern: ec.ECDSA(...)
+
+  - id: python-tls-legacy
+    languages: [python]
+    severity: WARNING
+    message: This TLS or SSL version is a classical protocol defect. alg=<$V>
+    metadata:
+      asset_type: protocol
+      confidence: high
+      context: tls-ingress
+    patterns:
+      - pattern-either:
+          - pattern: ssl.$V
+          - pattern: ssl.TLSVersion.$V
+      - metavariable-regex:
+          metavariable: $V
+          regex: ^(PROTOCOL_)?(TLSv1|TLSv1_1|SSLv3|SSLv2)$

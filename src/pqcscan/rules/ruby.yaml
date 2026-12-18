@@ -1,0 +1,125 @@
+rules:
+  - id: ruby-rsa-key
+    languages: [ruby]
+    severity: ERROR
+    message: RSA is quantum-vulnerable under NIST IR 8547. bits=<$BITS>
+    metadata:
+      algorithm: RSA
+      primitive: pke
+      confidence: high
+    pattern-either:
+      - pattern: OpenSSL::PKey::RSA.new($BITS, ...)
+      - pattern: OpenSSL::PKey::RSA.generate($BITS, ...)
+      - patterns:
+          - pattern: OpenSSL::PKey::RSA.new
+          - pattern-not-inside: OpenSSL::PKey::RSA.new($BITS, ...)
+
+  - id: ruby-ec-key
+    languages: [ruby]
+    severity: ERROR
+    message: Elliptic-curve keys are quantum-vulnerable under NIST IR 8547. curve=<$CURVE>
+    metadata:
+      algorithm: EC
+      primitive: key-agree
+      confidence: high
+    pattern-either:
+      - pattern: OpenSSL::PKey::EC.new("$CURVE", ...)
+      - pattern: OpenSSL::PKey::EC.generate("$CURVE", ...)
+      - patterns:
+          - pattern-either:
+              - pattern: OpenSSL::PKey::EC.new(...)
+              - pattern: OpenSSL::PKey::EC.generate(...)
+          - pattern-not: OpenSSL::PKey::EC.new("$CURVE", ...)
+          - pattern-not: OpenSSL::PKey::EC.generate("$CURVE", ...)
+
+  - id: ruby-dsa-key
+    languages: [ruby]
+    severity: ERROR
+    message: DSA is quantum-vulnerable under NIST IR 8547. bits=<$BITS>
+    metadata:
+      algorithm: DSA
+      primitive: signature
+      confidence: high
+    pattern-either:
+      - pattern: OpenSSL::PKey::DSA.new($BITS, ...)
+      - pattern: OpenSSL::PKey::DSA.generate($BITS, ...)
+
+  - id: ruby-dh-key
+    languages: [ruby]
+    severity: ERROR
+    message: Finite-field Diffie-Hellman is quantum-vulnerable under NIST IR 8547. bits=<$BITS>
+    metadata:
+      algorithm: DH
+      primitive: key-agree
+      confidence: high
+    pattern-either:
+      - pattern: OpenSSL::PKey::DH.new($BITS, ...)
+      - pattern: OpenSSL::PKey::DH.generate($BITS, ...)
+
+  - id: ruby-ed25519
+    languages: [ruby]
+    severity: ERROR
+    message: Ed25519 is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: Ed25519
+      primitive: signature
+      confidence: high
+    pattern-either:
+      - pattern: Ed25519::SigningKey.generate
+      - pattern: RbNaCl::SigningKey.generate
+
+  - id: ruby-x25519
+    languages: [ruby]
+    severity: ERROR
+    message: X25519 key agreement is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: X25519
+      primitive: key-agree
+      confidence: high
+    pattern-either:
+      - pattern: X25519::Scalar.generate
+      - pattern: RbNaCl::PrivateKey.generate
+
+  - id: ruby-jwt-algorithm
+    languages: [ruby]
+    severity: ERROR
+    message: This JWT algorithm is a quantum-vulnerable signature under NIST IR 8547. alg=<$ALG>
+    metadata:
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    patterns:
+      - pattern-either:
+          - pattern: JWT.encode($PAYLOAD, $KEY, "$ALG", ...)
+          - pattern: 'JWT.decode(..., {..., algorithm: "$ALG", ...}, ...)'
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: ^((RS|PS|ES)(256|384|512)|ES256K|EdDSA|ED25519)$
+
+  - id: ruby-md5
+    languages: [ruby]
+    severity: WARNING
+    message: MD5 is a classical weakness.
+    metadata:
+      algorithm: MD5
+      primitive: hash
+      confidence: high
+    pattern-either:
+      - pattern: Digest::MD5.$M(...)
+      - pattern: OpenSSL::Digest::MD5.new
+      - pattern: OpenSSL::Digest.new("md5")
+      - pattern: OpenSSL::Digest.new("MD5")
+
+  - id: ruby-sha1
+    languages: [ruby]
+    severity: WARNING
+    message: SHA-1 is a classical weakness.
+    metadata:
+      algorithm: SHA-1
+      primitive: hash
+      confidence: high
+    pattern-either:
+      - pattern: Digest::SHA1.$M(...)
+      - pattern: OpenSSL::Digest::SHA1.new
+      - pattern: OpenSSL::Digest.new("sha1")
+      - pattern: OpenSSL::Digest.new("SHA1")

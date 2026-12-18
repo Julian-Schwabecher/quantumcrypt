@@ -2,26 +2,131 @@ rules:
   - id: js-rsa-keypair
     languages: [javascript, typescript]
     severity: ERROR
-    message: RSA key generation is quantum-vulnerable under NIST IR 8547.
+    message: RSA key generation is quantum-vulnerable under NIST IR 8547. bits=<$BITS>
     metadata:
       algorithm: RSA
       primitive: pke
       confidence: high
-    pattern-either:
-      - pattern: $C.generateKeyPairSync("rsa", ...)
-      - pattern: $C.generateKeyPair("rsa", ...)
+    patterns:
+      - pattern-either:
+          - pattern: '$OBJ.$GEN($KIND, {..., modulusLength: $BITS, ...}, ...)'
+          - patterns:
+              - pattern: $OBJ.$GEN($KIND, ...)
+              - pattern-not: '$OBJ.$GEN($KIND, {..., modulusLength: $BITS, ...}, ...)'
+      - metavariable-regex:
+          metavariable: $GEN
+          regex: ^generateKeyPair(Sync)?$
+      - metavariable-regex:
+          metavariable: $KIND
+          regex: ^["'`]rsa(-pss)?["'`]$
 
   - id: js-ec-keypair
     languages: [javascript, typescript]
     severity: ERROR
-    message: EC key generation is quantum-vulnerable under NIST IR 8547.
+    message: EC key generation is quantum-vulnerable under NIST IR 8547. curve=<$CURVE>
     metadata:
       algorithm: EC
       primitive: key-agree
       confidence: high
+    patterns:
+      - pattern-either:
+          - pattern: '$OBJ.$GEN("ec", {..., namedCurve: "$CURVE", ...}, ...)'
+          - patterns:
+              - pattern: $OBJ.$GEN("ec", ...)
+              - pattern-not: '$OBJ.$GEN("ec", {..., namedCurve: "$CURVE", ...}, ...)'
+      - metavariable-regex:
+          metavariable: $GEN
+          regex: ^generateKeyPair(Sync)?$
+
+  - id: js-other-keypair
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: This key type is quantum-vulnerable under NIST IR 8547. alg=<$ALG>
+    metadata:
+      confidence: high
+    patterns:
+      - pattern: $OBJ.$GEN("$ALG", ...)
+      - metavariable-regex:
+          metavariable: $GEN
+          regex: ^generateKeyPair(Sync)?$
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: ^(ed25519|ed448|x25519|x448|dsa|dh)$
+
+  - id: js-diffie-hellman
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: Finite-field Diffie-Hellman is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: DH
+      primitive: key-agree
+      confidence: high
     pattern-either:
-      - pattern: $C.generateKeyPairSync("ec", ...)
-      - pattern: $C.generateKeyPair("ec", ...)
+      - pattern: $OBJ.createDiffieHellman(...)
+      - pattern: $OBJ.createDiffieHellmanGroup(...)
+      - pattern: $OBJ.getDiffieHellman(...)
+
+  - id: js-ecdh
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: ECDH key agreement is quantum-vulnerable under NIST IR 8547. curve=<$CURVE>
+    metadata:
+      algorithm: ECDH
+      primitive: key-agree
+      confidence: high
+    pattern-either:
+      - pattern: $OBJ.createECDH("$CURVE")
+      - patterns:
+          - pattern: $OBJ.createECDH(...)
+          - pattern-not: $OBJ.createECDH("$CURVE")
+
+  - id: js-rsa-encrypt
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: RSA encryption or key transport is quantum-vulnerable under NIST IR 8547.
+    metadata:
+      algorithm: RSA-OAEP
+      primitive: pke
+      confidence: high
+    pattern-either:
+      - pattern: $OBJ.publicEncrypt(...)
+      - pattern: $OBJ.privateDecrypt(...)
+
+  - id: js-create-sign
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: This signature algorithm is named in code. The name decides the class. alg=<$ALG>
+    metadata:
+      primitive: signature
+      confidence: high
+      context: auth-signing
+    patterns:
+      - pattern-either:
+          - pattern: $OBJ.createSign("$ALG")
+          - pattern: $OBJ.createVerify("$ALG")
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i).*(rsa|ecdsa|dsa).*
+
+  - id: js-webcrypto
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: This Web Crypto algorithm is named in code. The name decides the class. alg=<$ALG>
+    metadata:
+      confidence: high
+    patterns:
+      - pattern-either:
+          - pattern: '$SUBTLE.generateKey({..., name: "$ALG", ...}, ...)'
+          - pattern: '$SUBTLE.importKey($FORMAT, $KEYDATA, {..., name: "$ALG", ...}, ...)'
+          - pattern: '$SUBTLE.sign({..., name: "$ALG", ...}, ...)'
+          - pattern: '$SUBTLE.verify({..., name: "$ALG", ...}, ...)'
+          - pattern: '$SUBTLE.deriveBits({..., name: "$ALG", ...}, ...)'
+          - pattern: '$SUBTLE.deriveKey({..., name: "$ALG", ...}, ...)'
+          - pattern: '$SUBTLE.encrypt({..., name: "$ALG", ...}, ...)'
+          - pattern: $SUBTLE.generateKey("$ALG", ...)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: ^(RSASSA-PKCS1-v1_5|RSA-PSS|RSA-OAEP|ECDSA|ECDH|Ed25519|Ed448|X25519|X448)$
 
   - id: js-sha1
     languages: [javascript, typescript]
@@ -32,8 +137,8 @@ rules:
       primitive: hash
       confidence: high
     pattern-either:
-      - pattern: $C.createHash("sha1")
-      - pattern: $C.createHash("sha-1")
+      - pattern: $OBJ.createHash("sha1")
+      - pattern: $OBJ.createHash("sha-1")
 
   - id: js-md5
     languages: [javascript, typescript]
@@ -43,20 +148,50 @@ rules:
       algorithm: MD5
       primitive: hash
       confidence: high
-    pattern: $C.createHash("md5")
+    pattern: $OBJ.createHash("md5")
 
-  - id: js-jwt-rsa
+  - id: js-hmac-legacy
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: This HMAC uses a hash that is a classical weakness. alg=<HMAC-$ALG>
+    metadata:
+      primitive: mac
+      confidence: high
+    patterns:
+      - pattern: $OBJ.createHmac("$ALG", ...)
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: (?i)^(sha-?1|md5)$
+
+  - id: js-jwt-algorithm
     languages: [javascript, typescript]
     severity: ERROR
-    message: This JWT signing algorithm is RSA and is quantum-vulnerable under NIST IR 8547.
+    message: This JWT algorithm is a quantum-vulnerable signature under NIST IR 8547. alg=<$ALG>
     metadata:
-      algorithm: RSA
       primitive: signature
       confidence: high
       context: auth-signing
-    pattern-either:
-      - pattern: '$J.sign(..., {algorithm: "RS256"})'
-      - pattern: '$J.sign(..., {algorithm: "RS256", ...})'
-      - pattern: '$J.sign(..., {algorithm: "RS384"})'
-      - pattern: '$J.sign(..., {algorithm: "RS512"})'
-      - pattern: '$J.sign(..., {algorithm: "PS256"})'
+    patterns:
+      - pattern-either:
+          - pattern: '({..., algorithm: "$ALG", ...})'
+          - pattern: '({..., alg: "$ALG", ...})'
+          - pattern: '({..., algorithms: [..., "$ALG", ...], ...})'
+      - metavariable-regex:
+          metavariable: $ALG
+          regex: ^((RS|PS|ES)(256|384|512)|ES256K|EdDSA)$
+
+  - id: js-tls-legacy
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: This TLS version is a classical protocol defect. alg=<$V>
+    metadata:
+      asset_type: protocol
+      confidence: high
+      context: tls-ingress
+    patterns:
+      - pattern-either:
+          - pattern: '({..., minVersion: "$V", ...})'
+          - pattern: '({..., maxVersion: "$V", ...})'
+      - metavariable-regex:
+          metavariable: $V
+          regex: ^TLSv1(\.1)?$

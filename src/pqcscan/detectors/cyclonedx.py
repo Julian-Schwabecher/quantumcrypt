@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pqcscan.classify import classify
 from pqcscan.model import Location, RawFinding
 
 # Names that are the algorithm, not a general-purpose library.
@@ -16,9 +17,16 @@ _OID_NAMES = {
     "1.2.840.113549.1.1.11": "SHA256withRSA",
     "1.2.840.113549.1.1.12": "SHA384withRSA",
     "1.2.840.113549.1.1.13": "SHA512withRSA",
-    "1.2.840.10045.4.3.2": "ECDSA",
-    "1.2.840.10045.4.3.3": "ECDSA",
-    "1.2.840.10045.4.3.4": "ECDSA",
+    "1.2.840.113549.1.1.4": "MD5withRSA",
+    "1.2.840.113549.1.1.10": "RSASSA-PSS",
+    "1.2.840.113549.1.1.14": "SHA224withRSA",
+    "1.2.840.10045.4.1": "SHA1withECDSA",
+    "1.2.840.10045.4.3.1": "SHA224withECDSA",
+    "1.2.840.10045.4.3.2": "SHA256withECDSA",
+    "1.2.840.10045.4.3.3": "SHA384withECDSA",
+    "1.2.840.10045.4.3.4": "SHA512withECDSA",
+    "1.3.101.111": "X448",
+    "1.3.101.113": "Ed448",
     "1.2.840.10045.2.1": "ECDH",
     "1.3.101.112": "Ed25519",
     "1.3.101.110": "X25519",
@@ -38,6 +46,9 @@ _OID_NAMES = {
     "2.16.840.1.101.3.4.3.18": "ML-DSA-65",
     "2.16.840.1.101.3.4.3.19": "ML-DSA-87",
 }
+
+
+_EC_PUBLIC_KEY = "1.2.840.10045.2.1"
 
 
 def algorithm_for_oid(oid: str) -> str:
@@ -76,6 +87,9 @@ def _from_crypto_component(component: dict, crypto: dict, source: str) -> list[R
     if oid in _OID_NAMES:
         mapped = _OID_NAMES[oid]
         generic = name.lower() in {"", "rsa", "ecdsa", "dsa", "dh", "ec", "ecc", "ecdh"}
+        if oid == _EC_PUBLIC_KEY and name.lower() in {"ecdsa", "ecdh"}:
+            # id-ecPublicKey says "an EC key". A name that says which use is more specific.
+            generic = False
         if generic or name.lower().startswith("oid") or _looks_like_oid(name):
             name = mapped
     if not name and oid in _OID_NAMES:
@@ -90,6 +104,9 @@ def _from_crypto_component(component: dict, crypto: dict, source: str) -> list[R
     asset_type = str(crypto.get("assetType") or "algorithm")
     if asset_type not in {"algorithm", "certificate", "protocol", "related-crypto-material"}:
         asset_type = "algorithm"
+    if asset_type == "certificate" and classify(name).rule_id == "unspecified":
+        # "pay.example" or "Test Certificate". The key and signature algorithms are listed beside it.
+        return []
     occurrences = (component.get("evidence") or {}).get("occurrences") or []
     findings: list[RawFinding] = []
     if not occurrences:
@@ -128,8 +145,8 @@ def _from_package(component: dict, source: str) -> RawFinding | None:
     purl = str(component.get("purl") or "")
     name = str(component.get("name") or "").lower()
     if purl.startswith("pkg:"):
-        # pkg:pypi/rsa@4.9.1 → rsa
-        tail = purl.split("/", 1)[-1]
+        # pkg:golang/crypto/rsa@v0.31.0 → rsa
+        tail = purl.rsplit("/", 1)[-1]
         name = tail.split("@", 1)[0].split("?", 1)[0].lower() or name
     mapped = _PACKAGE_ALGORITHMS.get(name)
     if not mapped:

@@ -1,10 +1,22 @@
 [project]
 name = "pqcscan"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Offline inventory of quantum-vulnerable cryptography. CI fails only on a new use missing from the baseline."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = ["post-quantum", "cryptography", "cbom", "cyclonedx", "sarif", "semgrep"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Security :: Cryptography",
+]
 dependencies = []
 
 [project.optional-dependencies]
@@ -14,19 +26,23 @@ dev = ["pytest>=8"]
 
 [project.urls]
 Homepage = "https://github.com/Julian-Schwabecher/quantumcrypt"
+Changelog = "https://github.com/Julian-Schwabecher/quantumcrypt/blob/main/CHANGELOG.md"
 
 [project.scripts]
 pqcscan = "pqcscan.cli:main"
 
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
+
+[tool.setuptools.dynamic]
+version = { attr = "pqcscan.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.setuptools.package-data]
-pqcscan = ["rules/**/*.yaml"]
+pqcscan = ["rules/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
